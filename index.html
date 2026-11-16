@@ -320,7 +320,7 @@
 (function(){
   "use strict";
 
-  const RELOAD_HOUR = 4;  // 毎日この時刻(0-23時)に1回だけ再読み込みする
+  const RELOAD_HOUR = 4;  // 毎月1日のこの時刻(0-23時)に1回だけ再読み込みする
   const TRANSITION_MS = 1200;
   const GEO_MIN_GAP_MS = 1500;
   const DB_NAME = "photoframeDB";
@@ -441,13 +441,21 @@
     el.style.opacity = inNight ? (cfg.nightLevel || 0.6) : 0;
   }
 
-  // 次に迎える「毎日RELOAD_HOURの時刻」までのミリ秒を計算し、そこで1回だけ再読み込みする。
-  // 全画面表示はページ再読み込みのたびに解除されるため、頻度を1日1回(深夜)に抑える。
+  // 毎月1日のRELOAD_HOUR時台に1回だけ再読み込みする。
+  // (setTimeoutは約24日を超える待ち時間を扱えないため、30分ごとに条件を確認する方式)
+  // 全画面表示は再読み込みのたびに解除されるため、頻度を月1回に抑える。
   function scheduleDailyReload(){
-    const now = new Date();
-    const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), RELOAD_HOUR, 0, 0, 0);
-    if(target <= now) target.setDate(target.getDate() + 1);
-    setTimeout(()=>location.reload(), target - now);
+    const check = ()=>{
+      const now = new Date();
+      if(now.getDate() !== 1 || now.getHours() !== RELOAD_HOUR) return;
+      const key = now.getFullYear() + "-" + (now.getMonth()+1);
+      let last = null;
+      try{ last = localStorage.getItem("photoframe.lastReload"); }catch(e){}
+      if(last === key) return;   // 今月分は実施済み(再読み込み直後の再発火を防ぐ)
+      try{ localStorage.setItem("photoframe.lastReload", key); }catch(e){}
+      location.reload();
+    };
+    setInterval(check, 30 * 60 * 1000);
   }
 
   // 画面が暗くなる/スリープするのを防ぐ。①Wake Lock API ②動画再生 の二段構え
