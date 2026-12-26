@@ -208,6 +208,8 @@
     <p>この端末に保存した写真を、撮影日順にスライドショー表示します。写真アプリの画面で目的のフォルダを開き、中の写真を「すべて選択」してから読み込むと、フォルダ単位に近い形で楽に選べます。同じ写真をあとで選び直しても、新しく増えた分だけを自動で追加します。外部への通信は撮影場所の地名表示のみで、写真そのものは一切送信されません。</p>
     <label>写真を選ぶ(複数選択できます)</label>
     <input type="file" id="inFiles" accept="image/*" multiple>
+    <label>または、月ごとのZIPを選ぶ(複数選択できます)</label>
+    <input type="file" id="inZips" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" multiple>
     <div class="small" id="inFilesCount" style="margin-top:6px;"></div>
     <label>1枚あたりの表示秒数</label>
     <input type="number" id="inInterval" value="12" min="3">
@@ -263,6 +265,8 @@
     <label>写真を追加する</label>
     <input type="file" id="setFiles" accept="image/*" multiple style="display:none;">
     <button class="ghost" id="addFilesBtn" type="button" style="width:100%;">写真を選んで同期する</button>
+    <input type="file" id="setZips" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" multiple style="display:none;">
+    <button class="ghost" id="addZipsBtn" type="button" style="width:100%;margin-top:8px;">月ごとのZIPから取り込む</button>
     <div class="small" id="storageInfo" style="margin-top:8px;"></div>
     <label>1枚あたりの表示秒数</label>
     <input type="number" id="setInterval" min="3">
@@ -523,6 +527,7 @@
       tx.objectStore("blobs").put({id: meta.id, blob});
       tx.oncomplete = ()=>resolve();
       tx.onerror = ()=>reject(tx.error);
+      tx.onabort = ()=>reject(tx.error);
     });
   }
   async function dbGetAllMeta(){
@@ -727,50 +732,123 @@
     return await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.85));
   }
 
-  async function importFiles(fileList){
-    const files = Array.from(fileList || []).filter(f =>
-      f.type.indexOf("image/") === 0 || /\.(jpe?g|png|gif|webp|bmp)$/i.test(f.name)
-    );
-    if(files.length === 0) return;
+  const IMAGE_EXT = /\.(jpe?g|png|gif|webp|bmp)$/i;
+  function isZip(f){ return /\.zip$/i.test(f.name) || /zip/i.test(f.type || ""); }
 
+  // ZIPの目次だけを読み、中の写真の一覧を返す。写真の中身は取り込む直前に1枚ずつ読む
+  async function listZip(zip){
+    const tailStart = Math.max(0, zip.size - 65557);
+    const tail = new DataView(await zip.slice(tailStart).arrayBuffer());
+    let e = tail.byteLength - 22;
+    while(e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+    if(e < 0) throw new Error("zip_end");
+    const count = tail.getUint16(e+10, true);
+    const cdSize = tail.getUint32(e+12, true), cdOffset = tail.getUint32(e+16, true);
+    if(count === 0xFFFF || cdOffset === 0xFFFFFFFF) throw new Error("zip64");
+    const cdBuf = await zip.slice(cdOffset, cdOffset + cdSize).arrayBuffer();
+    const cd = new DataView(cdBuf);
+    const items = [];
+    let p = 0;
+    for(let i=0;i<count;i++){
+      if(cd.getUint32(p, true) !== 0x02014b50) throw new Error("zip_dir");
+      const flag = cd.getUint16(p+8, true), method = cd.getUint16(p+10, true);
+      const time = cd.getUint16(p+12, true), day = cd.getUint16(p+14, true);
+      const packed = cd.getUint32(p+20, true), size = cd.getUint32(p+24, true);
+      const nameLen = cd.getUint16(p+28, true);
+      const skip = nameLen + cd.getUint16(p+30, true) + cd.getUint16(p+32, true);
+      const local = cd.getUint32(p+42, true);
+      const path = new TextDecoder((flag & 0x800) ? "utf-8" : "shift_jis")
+                     .decode(new Uint8Array(cdBuf, p+46, nameLen));
+      const name = path.split("/").pop();
+      p += 46 + skip;
+      if(!IMAGE_EXT.test(name)) continue;
+      const modified = new Date((day >> 9) + 1980, ((day >> 5) & 15) - 1, day & 31,
+                                time >> 11, (time >> 5) & 63, (time & 31) * 2).getTime();
+      items.push({name, size, lastModified: modified, open: async ()=>{
+        const h = new DataView(await zip.slice(local, local + 30).arrayBuffer());
+        if(h.getUint32(0, true) !== 0x04034b50) throw new Error("zip_local");
+        const start = local + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+        let data = zip.slice(start, start + packed);
+        if(method === 8){
+          data = await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+        }else if(method !== 0){
+          throw new Error("zip_method");
+        }
+        if(data.size !== size) throw new Error("zip_short");
+        const type = /\.png$/i.test(name) ? "image/png" : /\.gif$/i.test(name) ? "image/gif"
+                   : /\.webp$/i.test(name) ? "image/webp" : /\.bmp$/i.test(name) ? "image/bmp" : "image/jpeg";
+        return new Blob([data], {type});
+      }});
+    }
+    return items;
+  }
+
+  async function importFiles(fileList){
+    const items = [];
+    let failed = 0, full = false;
     showStatus("写真を確認中…");
+    for(const f of Array.from(fileList || [])){
+      if(isZip(f)){
+        try{ items.push(...await listZip(f)); }catch(e){ failed++; }
+      }else if(f.type.indexOf("image/") === 0 || IMAGE_EXT.test(f.name)){
+        items.push({name: f.name, size: f.size, lastModified: f.lastModified, open: async ()=>f});
+      }
+    }
+    if(items.length === 0){ hideStatus(); return {added:0, skipped:0, failed, full}; }
+
     let existing = [];
     try{ existing = await dbGetAllMeta(); }catch(e){}
     const known = new Set(existing.map(m => m.fp).filter(Boolean));
+    // 名前や更新日時が変わっていても「サイズ＋撮影日時」が同じなら同じ写真とみなす
+    const sameShot = (size, date)=> size + "@" + date;
+    const knownShots = new Set(existing.filter(m => m.fp && m.dateIsExif)
+                                       .map(m => sameShot(m.fp.split("|").slice(-2)[0], m.date)));
 
     let done = 0, added = 0, skipped = 0;
-    for(const file of files){
-      const fp = file.name + "|" + file.size + "|" + file.lastModified;
+    const progress = ()=> showStatus("写真を読み込み中… " + done + "/" + items.length +
+                                      (skipped ? "(重複" + skipped + "件はスキップ)" : ""));
+    for(const item of items){
+      const fp = item.name + "|" + item.size + "|" + item.lastModified;
       done++;
-      if(known.has(fp)){
-        skipped++;
-        showStatus("写真を読み込み中… " + done + "/" + files.length +
-                    (skipped ? "(重複" + skipped + "件はスキップ)" : ""));
-        continue;
-      }
+      if(known.has(fp)){ skipped++; progress(); continue; }
       try{
+        const file = await item.open();
         const buf = await file.arrayBuffer();
         const exif = readExif(buf);
+        const isExif = !!(exif && exif.date);
+        const dateVal = isExif ? exif.date.getTime() : item.lastModified;
+        const shot = sameShot(item.size, dateVal);
+        if(isExif && knownShots.has(shot)){ skipped++; progress(); continue; }
         const orientation = (exif && exif.orientation) || 1;
         const blob = await resizeToBlob(file, cfg.size || 1600, orientation);
         const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
                   : ("id" + Date.now() + Math.random().toString(16).slice(2));
-        const dateVal = (exif && exif.date) ? exif.date.getTime() : file.lastModified;
         await dbAddPhoto({
           id, date: dateVal,
-          dateIsExif: !!(exif && exif.date),
+          dateIsExif: isExif,
           lat: (exif && typeof exif.lat === "number") ? exif.lat : null,
           lng: (exif && typeof exif.lng === "number") ? exif.lng : null,
           fp,
         }, blob);
         known.add(fp);
+        if(isExif) knownShots.add(shot);
         added++;
-      }catch(e){ /* 1枚失敗しても続行する */ }
-      showStatus("写真を読み込み中… " + done + "/" + files.length +
-                  (skipped ? "(重複" + skipped + "件はスキップ)" : ""));
+      }catch(e){   /* 1枚失敗しても続行する。空き容量不足のときだけ止める */
+        failed++;
+        if(e && e.name === "QuotaExceededError"){ full = true; break; }
+      }
+      progress();
     }
     hideStatus();
-    return {added, skipped};
+    return {added, skipped, failed, full};
+  }
+
+  function showImportResult(r){
+    let text = r.added + "枚を追加しました" + (r.skipped ? "(重複" + r.skipped + "件はスキップ)" : "");
+    if(r.full) text += "。空き容量が足りないため途中で止めました";
+    else if(r.failed) text += "。" + r.failed + "件は読み込めませんでした";
+    if(r.failed){ showStatus(text, "閉じる", hideStatus); }
+    else{ showStatus(text); setTimeout(hideStatus, 3000); }
   }
 
   async function loadPhotosFromDB(){
@@ -1050,11 +1128,16 @@
   }
 
   // ==================== 初回セットアップ ====================
-  document.getElementById("inFiles").addEventListener("change", (e)=>{
-    pendingFiles = Array.from(e.target.files || []);
+  function updatePending(){
+    const pics = Array.from(document.getElementById("inFiles").files || []);
+    const zips = Array.from(document.getElementById("inZips").files || []);
+    pendingFiles = pics.concat(zips);
     document.getElementById("inFilesCount").textContent =
-      pendingFiles.length ? (pendingFiles.length + "枚選択済み") : "";
-  });
+      [pics.length ? pics.length + "枚" : "", zips.length ? "ZIP " + zips.length + "個" : ""]
+        .filter(Boolean).join("と") + (pendingFiles.length ? "を選択済み" : "");
+  }
+  document.getElementById("inFiles").addEventListener("change", updatePending);
+  document.getElementById("inZips").addEventListener("change", updatePending);
 
   document.getElementById("setupSave").addEventListener("click", async ()=>{
     const interval = parseInt(document.getElementById("inInterval").value, 10) || 12;
@@ -1068,37 +1151,41 @@
     const nightLevel = parseFloat(readSeg("inNightLevelSeg")) || 0.6;
 
     if(pendingFiles.length === 0){
-      alert("写真を1枚以上選んでください。");
+      alert("写真かZIPを1つ以上選んでください。");
       return;
     }
     saveConfig({interval, order, size, geo, blur, night, nightStart, nightEnd, nightLevel});
     els.setup.classList.add("hidden");
     const result = await importFiles(pendingFiles);
     pendingFiles = [];
-    if(result){
-      showStatus(result.added + "枚を追加しました" + (result.skipped ? "(重複" + result.skipped + "件はスキップ)" : ""));
-      setTimeout(hideStatus, 1800);
+    if(await dbCount() === 0){   // 1枚も入らなかったときは選び直せるように戻す
+      document.getElementById("inFilesCount").textContent = "写真を読み込めませんでした。選び直してください。";
+      els.setup.classList.remove("hidden");
+      return;
     }
-    initSlideshow();
+    await initSlideshow();
+    showImportResult(result);
   });
 
   // ==================== 設定画面 ====================
   document.getElementById("addFilesBtn").addEventListener("click", ()=>{
     document.getElementById("setFiles").click();
   });
-  document.getElementById("setFiles").addEventListener("change", async (e)=>{
+  document.getElementById("addZipsBtn").addEventListener("click", ()=>{
+    document.getElementById("setZips").click();
+  });
+  const onAddFiles = async (e)=>{
     const files = Array.from(e.target.files || []);
     e.target.value = "";
     if(files.length === 0) return;
     els.settings.classList.add("hidden");
     const result = await importFiles(files);
     await refreshPhotosFromDB();
-    if(result){
-      showStatus(result.added + "枚を追加しました" + (result.skipped ? "(重複" + result.skipped + "件はスキップ)" : ""));
-      setTimeout(hideStatus, 1800);
-    }
-    if(!started){ initSlideshow(); }
-  });
+    if(!started){ await initSlideshow(); }
+    showImportResult(result);
+  };
+  document.getElementById("setFiles").addEventListener("change", onAddFiles);
+  document.getElementById("setZips").addEventListener("change", onAddFiles);
 
   async function updateStorageInfo(){
     const el = document.getElementById("storageInfo");
