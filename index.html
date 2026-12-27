@@ -202,9 +202,10 @@
   <button class="primary" id="status-action" style="display:none;"></button>
 </div>
 
-<div class="screen" id="setupScreen">
+<div class="screen hidden" id="setupScreen">
   <div class="card">
     <h1>フォトフレームを設定</h1>
+    <p id="setupNote" class="hidden" style="color:var(--danger);"></p>
     <p>この端末に保存した写真を、撮影日順にスライドショー表示します。写真アプリの画面で目的のフォルダを開き、中の写真を「すべて選択」してから読み込むと、フォルダ単位に近い形で楽に選べます。同じ写真をあとで選び直しても、新しく増えた分だけを自動で追加します。外部への通信は撮影場所の地名表示のみで、写真そのものは一切送信されません。</p>
     <label>写真を選ぶ(複数選択できます)</label>
     <input type="file" id="inFiles" accept="image/*" multiple>
@@ -317,6 +318,7 @@
       <button class="ghost" id="settingsRestart">先頭から見直す</button>
       <button class="danger" id="settingsClearAll">すべての写真を削除</button>
     </div>
+    <div class="small" id="appLog" style="white-space:pre-line;"></div>
   </div>
 </div>
 
@@ -329,6 +331,7 @@
   const GEO_MIN_GAP_MS = 1500;
   const DB_NAME = "photoframeDB";
   const DB_VERSION = 1;
+  const APP_VERSION = "2026-12-27";
 
   let cfg = loadConfig();
   let photos = [];
@@ -343,6 +346,11 @@
   let started = false;
   let preloader = null;
   let preloaderUrl = null;
+  let preloaderId = null;   // 先読みしてある写真のid
+  let showSeq = 0;          // 表示要求の通し番号。古い読み込みの結果を捨てるために使う
+  let loadingSince = 0;     // 写真を読み込み中ならその開始時刻
+  let lastShownAt = 0;      // 最後に写真を表示できた時刻
+  let importing = false;
   let pendingFiles = [];
   let touchStartX = 0, touchStartY = 0, touchStartT = 0;
 
@@ -418,20 +426,116 @@
     setupKeepAliveVideo();
     scheduleDailyReload();
 
-    let count = 0;
-    try{ count = await dbCount(); }catch(e){}
+    startWatchdog();
 
     // 空き容量逼迫時にブラウザが保存データを勝手に消すのを防ぐ
-    if(navigator.storage && navigator.storage.persist){
-      navigator.storage.persist().catch(()=>{});
-    }
+    requestPersist();
 
+    showStatus("写真を準備しています…");
+    const count = await countAtBoot();
+    if(count < 0){   // 開けないだけで写真は残っている可能性が高いので、初期設定画面は出さない
+      note("保存した写真を開けませんでした");
+      showStatus("保存した写真を開けませんでした。1分後に自動でやり直します。", "今すぐやり直す", ()=>location.reload());
+      setTimeout(()=>location.reload(), 60000);
+      return;
+    }
+    hideStatus();
     if(count === 0){
+      const before = parseInt(localStorage.getItem("photoframe.saved"), 10) || 0;
+      if(before > 0){
+        note("保存した写真" + before + "枚が見つかりません");
+        const el = document.getElementById("setupNote");
+        el.textContent = "前回は" + before + "枚ありましたが、この端末の中に見つかりませんでした。お手数ですが、もう一度読み込んでください。";
+        el.classList.remove("hidden");
+      }
       els.setup.classList.remove("hidden");
       return;
     }
+    rememberCount(count);
     els.setup.classList.add("hidden");
-    initSlideshow();
+    initSlideshow().catch(()=>{ note("写真の一覧を開けませんでした"); setTimeout(()=>location.reload(), 60000); });
+  }
+
+  function requestPersist(){
+    if(navigator.storage && navigator.storage.persist){
+      navigator.storage.persist().catch(()=>{});
+    }
+  }
+  function rememberCount(n){
+    try{ localStorage.setItem("photoframe.saved", String(n)); }catch(e){}
+  }
+
+  // 保存枚数を数える。開けないときは間をおいて数回やり直し、それでもだめなら -1 を返す
+  async function countAtBoot(){
+    let zeroSeen = false;
+    for(let i=0;i<5;i++){
+      try{
+        const n = await withTimeout(dbCount(), 15000);
+        if(n > 0) return n;
+        if(zeroSeen || !localStorage.getItem("photoframe.config")) return 0;
+        zeroSeen = true;      // 使ったことがある端末で0枚なら、念のためもう一度数える
+      }catch(e){ dropDB(); }
+      await new Promise(r=>setTimeout(r, 2000));
+    }
+    return zeroSeen ? 0 : -1;
+  }
+  function withTimeout(p, ms){
+    return new Promise((resolve,reject)=>{
+      const t = setTimeout(()=>reject(new Error("timeout")), ms);
+      p.then(v=>{ clearTimeout(t); resolve(v); }, e=>{ clearTimeout(t); reject(e); });
+    });
+  }
+
+  // ==================== 見張り・動作記録 ====================
+  function stamp(t){
+    const d = new Date(t), p = x=>String(x).padStart(2,"0");
+    return (d.getMonth()+1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function readLog(){
+    try{ return JSON.parse(localStorage.getItem("photoframe.log") || "[]") || []; }catch(e){ return []; }
+  }
+  let lastNote = "", lastNoteAt = 0;
+  function note(text){
+    if(text === lastNote && Date.now() - lastNoteAt < 600000) return;   // 同じ内容は10分に1回まで
+    lastNote = text; lastNoteAt = Date.now();
+    try{
+      localStorage.setItem("photoframe.log", JSON.stringify(readLog().concat(stamp(Date.now()) + " " + text).slice(-8)));
+    }catch(e){}
+  }
+
+  // 1分ごとに、写真が切り替わっているかを確かめる。止まっていたら保存場所を開き直し、
+  // それでも戻らなければページを読み込み直す
+  function startWatchdog(){
+    const alive = parseInt(localStorage.getItem("photoframe.alive"), 10);
+    note("起動" + (alive ? "(前回は" + stamp(alive) + "まで動作)" : ""));
+    window.addEventListener("error", e=>note("エラー: " + e.message));
+    window.addEventListener("unhandledrejection", e=>note("エラー: " + ((e.reason && e.reason.message) || e.reason)));
+
+    let lastTick = Date.now(), reopened = false;
+    setInterval(()=>{
+      const now = Date.now(), slept = now - lastTick > 180000;
+      lastTick = now;
+      try{ localStorage.setItem("photoframe.alive", String(now)); }catch(e){}
+      if(!started || paused || importing || slept || document.visibilityState !== "visible"){
+        lastShownAt = now; reopened = false;
+        return;
+      }
+      const limit = Math.max(180000, (cfg.interval || 12) * 3000);
+      const stalled = now - lastShownAt;
+      if(stalled < limit){ reopened = false; return; }
+      if(!reopened){
+        reopened = true;
+        note("写真が止まったので開き直しました");
+        dropDB();
+        goTo(cursor + 1);
+      }else if(stalled > limit * 2){
+        const last = parseInt(localStorage.getItem("photoframe.lastRecover"), 10) || 0;
+        if(now - last < 1800000) return;    // 読み込み直しは30分に1回まで
+        try{ localStorage.setItem("photoframe.lastRecover", String(now)); }catch(e){}
+        note("写真が止まったので読み込み直しました");
+        location.reload();
+      }
+    }, 60000);
   }
 
   // 夜間の減光。日をまたぐ指定(22時→6時)にも対応する
@@ -507,22 +611,47 @@
   }
 
   // ==================== IndexedDB ====================
+  // 接続は1本だけ開いて使い回す(写真を出すたびに開くと、長時間の表示で溜まっていくため)
+  let dbConn = null;
   function openDB(){
-    return new Promise((resolve,reject)=>{
+    if(dbConn) return dbConn;
+    const p = new Promise((resolve,reject)=>{
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = ()=>{
         const db = req.result;
         if(!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", {keyPath:"id"});
         if(!db.objectStoreNames.contains("blobs")) db.createObjectStore("blobs", {keyPath:"id"});
       };
-      req.onsuccess = ()=>resolve(req.result);
+      req.onsuccess = ()=>{
+        const db = req.result;
+        const forget = ()=>{ if(dbConn === p) dbConn = null; };
+        db.onclose = forget;
+        db.onversionchange = ()=>{ db.close(); forget(); };
+        resolve(db);
+      };
       req.onerror = ()=>reject(req.error);
     });
+    dbConn = p;
+    p.catch(()=>{ if(dbConn === p) dbConn = null; });
+    return p;
+  }
+  function dropDB(){
+    const p = dbConn;
+    dbConn = null;
+    if(p) p.then(db=>db.close()).catch(()=>{});
+  }
+  // 接続が切れていたら1回だけ開き直す
+  async function dbTx(stores, mode){
+    try{
+      return (await openDB()).transaction(stores, mode);
+    }catch(e){
+      dropDB();
+      return (await openDB()).transaction(stores, mode);
+    }
   }
   async function dbAddPhoto(meta, blob){
-    const db = await openDB();
+    const tx = await dbTx(["meta","blobs"], "readwrite");
     return new Promise((resolve,reject)=>{
-      const tx = db.transaction(["meta","blobs"], "readwrite");
       tx.objectStore("meta").put(meta);
       tx.objectStore("blobs").put({id: meta.id, blob});
       tx.oncomplete = ()=>resolve();
@@ -531,27 +660,24 @@
     });
   }
   async function dbGetAllMeta(){
-    const db = await openDB();
+    const tx = await dbTx("meta","readonly");
     return new Promise((resolve,reject)=>{
-      const tx = db.transaction("meta","readonly");
       const req = tx.objectStore("meta").getAll();
       req.onsuccess = ()=>resolve(req.result || []);
       req.onerror = ()=>reject(req.error);
     });
   }
   async function dbGetBlob(id){
-    const db = await openDB();
+    const tx = await dbTx("blobs","readonly");
     return new Promise((resolve,reject)=>{
-      const tx = db.transaction("blobs","readonly");
       const req = tx.objectStore("blobs").get(id);
       req.onsuccess = ()=>resolve(req.result ? req.result.blob : null);
       req.onerror = ()=>reject(req.error);
     });
   }
   async function dbClearAll(){
-    const db = await openDB();
+    const tx = await dbTx(["meta","blobs"], "readwrite");
     return new Promise((resolve,reject)=>{
-      const tx = db.transaction(["meta","blobs"], "readwrite");
       tx.objectStore("meta").clear();
       tx.objectStore("blobs").clear();
       tx.oncomplete = ()=>resolve();
@@ -559,9 +685,8 @@
     });
   }
   async function dbCount(){
-    const db = await openDB();
+    const tx = await dbTx("meta","readonly");
     return new Promise((resolve,reject)=>{
-      const tx = db.transaction("meta","readonly");
       const req = tx.objectStore("meta").count();
       req.onsuccess = ()=>resolve(req.result);
       req.onerror = ()=>reject(req.error);
@@ -784,6 +909,15 @@
   }
 
   async function importFiles(fileList){
+    importing = true;
+    requestPersist();
+    try{ return await importFilesInner(fileList); }
+    finally{
+      importing = false;
+      try{ rememberCount(await dbCount()); }catch(e){}
+    }
+  }
+  async function importFilesInner(fileList){
     const items = [];
     let failed = 0, full = false;
     showStatus("写真を確認中…");
@@ -895,6 +1029,7 @@
       return showStatus("写真がまだ登録されていません。", "写真を追加する", ()=>{ hideStatus(); openSettings(); });
     }
     started = true;
+    lastShownAt = Date.now();
     photos = list;
     buildQueue();
     restorePosition();
@@ -919,22 +1054,51 @@
     savePosition();
     scheduleAuto();
 
+    const seq = ++showSeq;
+    loadingSince = Date.now();
     try{
-      const blob = await dbGetBlob(meta.id);
-      if(!blob) return;
-      const url = URL.createObjectURL(blob);
+      let url;
+      if(preloaderUrl && preloaderId === meta.id){   // 先読みしたものをそのまま使う
+        url = preloaderUrl;
+        preloaderUrl = null; preloaderId = null;
+      }else{
+        const blob = await dbGetBlob(meta.id);
+        if(seq !== showSeq) return;
+        if(!blob) throw new Error("写真のデータがありません");
+        url = URL.createObjectURL(blob);
+      }
       const img = new Image();
       img.decoding = "async";
-      img.onload = ()=>{ render(url, meta); preloadAdjacent(); };
-      img.onerror = ()=>{ URL.revokeObjectURL(url); };
+      img.onload = ()=>{
+        if(seq !== showSeq){ URL.revokeObjectURL(url); return; }
+        loadingSince = 0;
+        lastShownAt = Date.now();
+        render(url, meta);
+        preloadAdjacent();
+      };
+      img.onerror = ()=>{
+        URL.revokeObjectURL(url);
+        if(seq === showSeq) loadingSince = 0;
+        note("写真を表示できませんでした");
+      };
       img.src = url;
-    }catch(e){ /* このコマは飛ばして次回に任せる */ }
+    }catch(e){   /* このコマは飛ばして次回に任せる */
+      if(seq === showSeq) loadingSince = 0;
+      note("写真を読めませんでした: " + ((e && (e.message || e.name)) || e));
+    }
   }
 
   function scheduleAuto(){
     clearTimeout(nextTimer);
     if(paused) return;
-    nextTimer = setTimeout(()=>goTo(cursor + 1), (cfg.interval || 12) * 1000);
+    nextTimer = setTimeout(autoNext, (cfg.interval || 12) * 1000);
+  }
+  function autoNext(){
+    if(loadingSince && Date.now() - loadingSince < 30000){   // 読み込みが遅いときは待つ(最長30秒)
+      nextTimer = setTimeout(autoNext, 1000);
+      return;
+    }
+    goTo(cursor + 1);
   }
 
   function stepNext(){ goTo(cursor + 1); }
@@ -954,11 +1118,13 @@
     const nIndex = queue[pos];
     if(nIndex === undefined) return;
     const meta = photos[nIndex];
+    const seq = showSeq;
     try{
       const blob = await dbGetBlob(meta.id);
-      if(!blob) return;
+      if(!blob || seq !== showSeq) return;
       if(preloaderUrl) URL.revokeObjectURL(preloaderUrl);
       preloaderUrl = URL.createObjectURL(blob);
+      preloaderId = meta.id;
       preloader = new Image();
       preloader.decoding = "async";
       preloader.src = preloaderUrl;
@@ -978,12 +1144,16 @@
     incoming.classList.add("visible");
     showing.classList.remove("visible");
 
-    const oldUrl = layerUrls[currentLayer];
+    const oldLayer = currentLayer;
+    const oldUrl = layerUrls[oldLayer];
     layerUrls[otherLayer] = url;
 
     setTimeout(()=>{
-      showing.querySelector(".fg").style.backgroundImage = "";
-      showing.querySelector(".bg").style.backgroundImage = "";
+      if(layerUrls[oldLayer] === oldUrl){   // 続けて送られて次の写真が入っているときは消さない
+        showing.querySelector(".fg").style.backgroundImage = "";
+        showing.querySelector(".bg").style.backgroundImage = "";
+        layerUrls[oldLayer] = null;
+      }
       if(oldUrl) URL.revokeObjectURL(oldUrl);
     }, TRANSITION_MS + 200);
 
@@ -1203,8 +1373,11 @@
           text += ")";
         }
       }
+      if(navigator.storage && navigator.storage.persisted){
+        text += (await navigator.storage.persisted()) ? "。自動で消されない設定です" : "。端末の空きが減ると、ブラウザに消されることがあります";
+      }
       el.textContent = text;
-    }catch(e){}
+    }catch(e){ el.textContent = "保存した写真を開けませんでした"; }
   }
 
   function openSettings(){
@@ -1218,6 +1391,8 @@
     writeSeg("setOrderSeg", cfg.order || "chrono");
     writeSeg("setSizeSeg", cfg.size || 1600);
     updateStorageInfo();
+    document.getElementById("appLog").textContent =
+      "アプリの版: " + APP_VERSION + "\n動作の記録:\n" + readLog().slice().reverse().join("\n");
     els.settings.classList.remove("hidden");
   }
   document.getElementById("settingsClose").addEventListener("click", ()=>{
@@ -1233,19 +1408,30 @@
     const nightStart = clampHour(document.getElementById("setNightStart").value, 22);
     const nightEnd = clampHour(document.getElementById("setNightEnd").value, 6);
     const nightLevel = parseFloat(readSeg("setNightLevelSeg")) || 0.6;
-    const needsReload = (order !== cfg.order);
+    const orderChanged = (order !== cfg.order);
     saveConfig({interval, order, size, geo, blur, night, nightStart, nightEnd, nightLevel});
     els.settings.classList.add("hidden");
-    if(needsReload) location.reload();
+    if(!started) return;
+    if(orderChanged){   // 読み込み直さずに並べ替える。撮影日順なら今の写真の続きから
+      const cur = photos[queue[cursor]];
+      buildQueue();
+      if(order === "chrono" && cur) cursor = photos.indexOf(cur);
+    }
+    scheduleAuto();
   });
   document.getElementById("settingsRestart").addEventListener("click", ()=>{
+    // ページは読み込み直さず、表示位置だけを先頭に戻す
     localStorage.removeItem("photoframe.lastId");
-    location.reload();
+    els.settings.classList.add("hidden");
+    if(!started){ initSlideshow(); return; }
+    buildQueue();
+    goTo(0);
   });
   document.getElementById("settingsClearAll").addEventListener("click", async ()=>{
     if(!confirm("保存されているすべての写真を削除します。よろしいですか？")) return;
     await dbClearAll();
     localStorage.removeItem("photoframe.lastId");
+    rememberCount(0);
     location.reload();
   });
 
