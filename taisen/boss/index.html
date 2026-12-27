@@ -67,7 +67,7 @@ h1 span{display:block;font-size:.52em;color:#fff}
 <div id="net" class="scr mask" hidden><div class="box" style="max-width:580px"><div id="nt" class="f" style="font-size:clamp(18px,2.3vw,26px);text-align:center"></div><div id="nc" class="f"></div><div id="np"></div><div class="r" id="nr"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="turn"><span class="f">よこむきに して あそんでね</span><button class="btn" id="tuN">このまま あそぶ</button></div>
-<script src="../peerjs.min.js"></script><script src="../net.js?v=2"></script>
+<script src="../peerjs.min.js"></script><script src="../net.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i),INK='#1c1636',TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,R=Math.random,ri=n=>Math.floor(R()*n);
 const mk=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},NET=!!(window.Net&&Net.ok()),hub=window.name==='hub';
@@ -284,4 +284,4 @@ addEventListener('contextmenu',e=>e.preventDefault());$('tuN').onclick=()=>$('tu
 let last=0;function frame(n){requestAnimationFrame(frame);let d=Math.min(host&&two?.5:.25,(n-last)/1000);last=n;if(document.hidden||sim)return;while(d>0){step(Math.min(d,1/50));d-=1/50}draw();if(G)hud();music()}
 size();home();requestAnimationFrame(frame);
 window.bossTest={mu:()=>[mOn,MU.st()],HD,G:()=>G,sv,fire,b2s,ball,tapBoss,spot,start(n,w,w2){two=false;host=true;me=0;pick(n);PK.w[1]=w2??0;act({k:'w',w,ez:0})},run(n,w,w2,sk){sim=1;const s0=JSON.stringify(sv);sv.mx=9;this.start(n,w,w2);const g=G;let f=0,wt=0,tk=0;while(!g.shown&&f++<60*600){step(1/50);if(g.ph==='my'&&g.sh[0]>0&&(wt+=.02)>.9){wt=0;const p=R()<sk?spot():[200+(R()-.5)*200,250+(R()-.5)*260];fire(...b2s(...p))}if(g.ph==='my'&&g.gz>=100&&!g.sp[0]&&g.t>1)act({k:'sp'});if(g.ph==='boss'&&(tk+=.02)>(g.at==='ball'?.42:.24)){tk=0;if(g.at==='ball'){const q=g.bl.find(q=>q.on&&g.t-.9>q.d+.5);if(q&&(q.kd===2||R()<sk+.2))tapBoss(...ball(q));if(q&&q.kd===2)tk=.2}else tapBoss(1,1)}}const r=[g.ph==='clear'?1:0,g.tn,g.ci.filter(h=>h>0).length];Object.assign(sv,JSON.parse(s0));save();sim=0;home();return r}};
-</script></body></html>
+</script><script src="../back.js"></script></body></html>

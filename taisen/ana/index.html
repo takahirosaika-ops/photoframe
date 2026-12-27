@@ -40,7 +40,7 @@ h2{margin:0;font-weight:400;font-size:clamp(28px,6.5vh,50px);line-height:1.2}
 <section id="end" class="s" hidden><div class="x"><h2 id="eh"></h2><div id="ep"></div><div id="rk"></div><div class="r" id="eb"></div></div></section>
 <section id="net" class="s" hidden><div class="x"><h2>ふたりで あそぶ</h2><div id="nt"></div><div id="nc" hidden></div><div id="np" hidden></div><div class="r" id="nb"></div></div></section>
 <div id="dn" hidden>つなぎなおしています… ちょっと まってね</div>
-<script src="../peerjs.min.js"></script><script src="../net.js"></script>
+<script src="../peerjs.min.js"></script><script src="../net.js?v=3"></script>
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d',{alpha:false}),TAU=Math.PI*2,INK='#2e2350',cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,hub=window.name==='hub',NET=!!(window.Net&&Net.ok());
@@ -181,7 +181,7 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 function go(md,mp){const c={md,mp,sd:Math.random()*1e9|0,lv:sv.lv,two:ON};tx({k:'s',c});begin(c)}
 function pause(){if(mode==='play'&&!G.end){if(!ON)mode='pause';js.d=false;js.a=js.b=0;$('pau').hidden=false}}$('pb').onclick=pause;$('p1').onclick=()=>{mode='play';$('pau').hidden=true};$('p2').onclick=()=>ON?unlink():home();
 function pic(c,mi){const m=MAP[mi],q=c.getContext('2d');c.width=300;c.height=170;q.fillStyle=m.g;q.fillRect(0,0,300,170);const p=(k,a,b,h)=>{const s=spr(k),w=h*s.w/s.h;q.drawImage(s.c,a-w/2,b-h,w,h)};p(m.big,150,150,140);p(m.t[4][0],50,155,80);p(m.t[3][0],250,158,60);p(m.t[2][0],100,164,50)}
-function home(){mode='home';G=null;hw=null;for(const i of['hd','end','pau','net'])$(i).hidden=true;$('home').hidden=false;$('sb2').hidden=false;$('tb').hidden=!(hub||ON||NET);$('tb').textContent=hub?'まちへ もどる':ON?'つながりを きる':'もどる';
+function home(){mode='home';G=null;hw=null;for(const i of['hd','end','pau','net'])$(i).hidden=true;$('home').hidden=false;$('sb2').hidden=false;$('tb').hidden=!(hub||ON||NET);$('tb').textContent=hub?'まちへ もどる':ON?'つながりを きる':'ホームへ';
  $('mp').innerHTML=MAP.map((m,i)=>`<button class="b" aria-pressed="${i===sv.mp}"><canvas></canvas>${m.n}</button>`).join('');[...$('mp').children].forEach((b,i)=>{pic(b.firstChild,i);b.onclick=()=>{sTap();sv.mp=i;save();home()}});
  const w=ON&&!host;$('mp').hidden=$('cp').hidden=w;const L=w?[]:ON?[['たいせん','p','race'],['きょうりょく','g','coop']]:[['きょうそう','p','race'],['のんびり','g','free']];if(!ON&&NET)L.push(['ふたりで あそぶ','c','net']);$('md').innerHTML=w?'<div class="x">あいてが あそびかたを えらんでいるよ</div>':'';for(const[n,c,k]of L){const e=document.createElement('button');e.className='b '+c;e.textContent=n;e.onclick=()=>{au();sTap();k==='net'?panel('top'):go(k,sv.mp)};$('md').append(e)}
  $('cp').innerHTML='';const e=document.createElement('button');e.className='b';e.textContent='コンピューター：'+(sv.lv?'つよい':'よわい');e.onclick=()=>{sTap();sv.lv^=1;save();home()};$('cp').append(e)}

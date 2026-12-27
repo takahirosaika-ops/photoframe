@@ -73,7 +73,7 @@ h1{margin:0;padding-top:6px;font-size:clamp(25px,4.1vw,54px);line-height:1.05;co
 <div id="end" hidden><div class="box"><div id="eh" class="f"></div><div id="el"></div><p id="ex"></p><div class="r"><button class="btn on" id="ag">もういちど</button><button class="btn" id="nx">つぎの コース</button><button class="btn" id="hm">えらびなおす</button></div></div></div>
 <div id="how" hidden><div class="box"><div class="f" style="font-size:26px">あそびかた</div><div>じどうで はしって、じどうで まがるよ。つかうのは 2つだけ！<br>がめんの <b>ひだり</b>を おすと ジャンプ、<b>みぎ</b>を おすと アイテム。</div><div id="hg"></div><button class="btn on" id="hx">わかった</button></div></div>
 <div id="net" hidden><div class="box" style="max-width:560px"><div id="nt" class="f"></div><div id="nc" class="f"></div><div id="np"></div><div class="r" id="nr"></div></div></div><div id="toast" class="f" role="status" hidden></div><div id="turn"><svg width="120" height="120" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><rect x="10" y="30" width="80" height="40" rx="8"/><path d="M80 45v10" stroke-linecap="round"/></svg><span>よこむきに して あそんでね</span><button class="btn" id="tuN">このまま あそぶ</button></div>
-<script src="../peerjs.min.js"></script><script src="../net.js?v=2"></script>
+<script src="../peerjs.min.js"></script><script src="../net.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i),INK='#2b2035',TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v;
 const mk=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -367,4 +367,4 @@ function frame(n){requestAnimationFrame(frame);let d=Math.min(.1,(n-last)/1000);
 size();for(let i=0;i<4;i++){race(i,1);const c=mk(420,240),W0=W,H0=H;for(let k=0;k<500+i*60;k++)step(1/60);W=420;H=240;const o=x;x.save();x.setTransform(1,0,0,1,0,0);cv.width=420;cv.height=240;bg();draw(500);c.getContext('2d').drawImage(cv,0,0);TH.push(c);W=W0;H=H0}
 size();G=null;home();requestAnimationFrame(frame);document.fonts&&document.fonts.ready.then(()=>{});
 window.kartTest={on:()=>ON,off:()=>[best,off],G:()=>G,jump,useI,run(ci,lv,bot){sim=true;const s0=JSON.stringify(sv);sv.sp=lv;race(ci);const g=G,m=g.me;let n=0;if(bot==='auto')m.auto=1;while(!m.fin&&n++<60*400){step(1/60);if(!g.go)continue;if(bot==='auto'||bot==='half'){if(bot==='half'&&m.y<=0){const e=near(pz(m),m.v*.33).find(e=>e.k==='ob'||e.k==='ramp');if(e&&e!==m.le){m.le=e;if(Math.random()<.6)jump()}}else if(bot==='auto'&&near(pz(m),m.v*.3).some(e=>e.k==='ramp'))jump();if(g.warn!=null&&g.warn<.3&&bot==='auto')hop(m);if(m.item&&Math.random()<.02)useI(m)}}const r=[m.pl,+(m.fin).toFixed(0),m.kin];sv=JSON.parse(s0);save();sim=false;G=null;home();return r}};
-</script></body></html>
+</script><script src="../back.js" data-pos="mid"></script></body></html>

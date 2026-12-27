@@ -38,7 +38,7 @@ h1{margin:0;font-size:clamp(28px,5.6vw,66px);line-height:1.08;color:var(--sun);-
 <div id="play" hidden style="position:absolute;inset:0;pointer-events:none"><div id="msg" class="f" aria-live="polite"></div><button class="btn mn" id="mb" style="pointer-events:auto"></button><button class="btn" id="quit" style="pointer-events:auto">やめる</button><div id="bar"></div></div>
 <div id="dn" hidden><div class="card"><div class="f" style="font-size:24px">つうしんが きれたよ</div><div>つなぎなおしています。そのまま まってね</div><button class="btn" data-home="1">やめる</button></div></div></div>
 <div id="turn"><svg width="120" height="120" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><rect x="10" y="30" width="80" height="40" rx="8"/><path d="M80 45v10" stroke-linecap="round"/></svg><span>よこむきに して あそんでね</span><button class="btn" id="tuN">このまま あそぶ</button></div>
-<script src="../peerjs.min.js"></script><script src="../net.js?v=2"></script>
+<script src="../peerjs.min.js"></script><script src="../net.js?v=3"></script>
 <script>
 const $=i=>document.getElementById(i),TAU=Math.PI*2,INK='#10324a',rnd=n=>Math.floor(Math.random()*n),cl=(v,a,b)=>v<a?a:v>b?b:v,hub=window.name==='hub',NET=!!(window.Net&&Net.ok());
 let sv={bgm:1,sty:0,col:0,lv:0,sz:5,mv:0,cpu:0,win:0};try{Object.assign(sv,JSON.parse(localStorage.getItem('kakurenbo-sub-v1')||'{}'))}catch(e){}const save=()=>{try{localStorage.setItem('kakurenbo-sub-v1',JSON.stringify(sv))}catch(e){}};
@@ -135,7 +135,7 @@ $('opl').onclick=e=>{const b=e.target.closest('button');if(!b)return;sv[b.datase
 $('ops').onclick=e=>{const s=e.target.dataset.s;au();if(s==='go'){O={sz:sv.sz,mv:sv.mv};foe={col:(sv.col+1+rnd(3))%4,lv:sv.cpu?0:1,sty:rnd(2)};if(sv.cpu)foe.lv=0;setup()}if(s==='mk'){O={sz:sv.sz,mv:sv.mv};$('wt').textContent='じゅんびしています';$('code').textContent='';show('wait');Net.host()}if(s==='jn'){kc='';$('code2').textContent='----';$('kt').textContent='あいての がめんの すうじを いれてね';show('key')}};
 let kc='';$('pad').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="btn" data-n="${n}">${n}</button>`).join('');$('pad').onclick=e=>{const n=e.target.dataset.n;if(!n||kc.length>3)return;sfx('tap');kc+=n;$('code2').textContent=kc.padEnd(4,'-');if(kc.length===4){$('kt').textContent='つないでいます…';Net.join(kc)}};
 const WHY={'peer-unavailable':'その すうじの へやが ないよ',network:'インターネットに つながらないよ','server-error':'インターネットに つながらないよ','socket-error':'インターネットに つながらないよ',lost:'つなぎなおせなかったよ'};
-if(window.Net)Net.on={code(c){$('wt').textContent='もう 1だいで「へやに はいる」を おして、この すうじを いれてね';$('code').textContent=c},open(){if(Net.role()==='join'){mOn=false;mBtn()}if(Net.role()==='host')Net.send({k:'hi',col:sv.col,lv:sv.lv,sty:sv.sty,opt:O})},msg:got,down(){if(G&&G.ph!=='bye')$('dn').hidden=false},up(){$('dn').hidden=true},fail(k){if(st==='home'&&!G)return;const w=st;leave(WHY[k]||'うまく つながらなかったよ');if(w==='key'){opts(true)}}};
+if(window.Net)Net.on={code(c){$('wt').textContent='もう 1だいで「へやに はいる」を おして、この すうじを いれてね';$('code').textContent=c},open(){if(Net.role()==='join'){mOn=false;mBtn()}if(Net.role()==='host')Net.send({k:'hi',col:sv.col,lv:sv.lv,sty:sv.sty,opt:O})},msg:got,down(){if(G&&G.ph!=='bye')$('dn').hidden=false},up(){$('dn').hidden=true},fail(k){if(k==='bye'||st==='home'&&!G)return;const w=st;leave(WHY[k]||'うまく つながらなかったよ');if(w==='key'){opts(true)}}};
 /* ---------- うみを さわる ---------- */
 function lay(){const g=G,n=g.n,top=T+Math.max(46,VH*.105),bot=T+VH-Math.max(76,VH*.12),s=Math.min(bot-top-26,(W-60)/2-20),gap=Math.max(26,(W-2*s)/3);return{s,c:s/n,y:top+26,mx:W/2+gap/2,ex:W/2-gap/2-s}}
 const at=(e,L,X)=>{const a=Math.floor((e.clientX-X)/L.c),b=Math.floor((e.clientY-L.y)/L.c);return a>=0&&a<G.n&&b>=0&&b<G.n?b*G.n+a:-1};
@@ -181,4 +181,4 @@ let last=0;function frame(t){requestAnimationFrame(frame);if(document.hidden)ret
  if(g.ph==='end'&&g.win)for(let i=0;i<40;i++){x.fillStyle=['#ffd23f','#ff5b45','#fff','#7fd65a'][i%4];x.save();x.translate((i*97)%W,(t*.16*(1+i%4*.2)+i*61)%(H+20));x.rotate(t/300+i);x.fillRect(-6,-4,12,8);x.restore()}}
 requestAnimationFrame(frame);home();
 window.subTest={mus:()=>[mOn,!!mBuf,!!mS,mBuf&&mBuf.duration,mG&&mG.gain.value],cel,mks,ways,turnS,G:()=>G,fire,lay,sv,deal,judge,nb,st:()=>st,O:()=>O};
-</script></body></html>
+</script><script src="../back.js"></script></body></html>
