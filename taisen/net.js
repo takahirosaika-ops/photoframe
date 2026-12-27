@@ -7,7 +7,7 @@ const PRE='kudamachi-taisen-v1-',L=location.hostname==='localhost',OPT=()=>L?{ho
 let P=null,C=null,role='',code='',sid='',out=[],sn=0,rn=0,rx=0,ever=false,lost=0,tm=0,tries=0,busy=false;const N={on:{}},ev=(k,v)=>N.on[k]&&N.on[k](v),now=()=>performance.now();
 const raw=o=>{try{if(C&&C.open)C.send(o)}catch(e){}};
 function attach(c){c.on('open',()=>{if(C&&C!==c)try{C.close()}catch(e){}C=c;rx=now();busy=false;raw({h:rn});if(!ever){ever=true;ev('open')}else if(lost){ev('up')}lost=0});
- c.on('data',d=>{if(c!==C||!d||typeof d!=='object')return;rx=now();if('h'in d){out=out.filter(q=>q.n>d.h);out.forEach(raw)}else if('a'in d)out=out.filter(q=>q.n>d.a);else if('n'in d){if(d.n===rn+1){rn++;raw({a:rn});ev('msg',d.d)}else if(d.n<=rn)raw({a:rn})}});
+ c.on('data',d=>{if(c!==C||!d||typeof d!=='object')return;rx=now();if('f'in d)ev('fast',d.f);else if('h'in d){out=out.filter(q=>q.n>d.h);out.forEach(raw)}else if('a'in d)out=out.filter(q=>q.n>d.a);else if('n'in d){if(d.n===rn+1){rn++;raw({a:rn});ev('msg',d.d)}else if(d.n<=rn)raw({a:rn})}});
  c.on('close',()=>{if(c===C)drop()});c.on('error',()=>{busy=false;if(c===C)drop()})}
 function drop(){const c=C;C=null;try{c&&c.close()}catch(e){}if(ever&&!lost){lost=now();ev('down')}}
 function dial(){if(busy||!P||P.destroyed)return;if(P.disconnected){try{P.reconnect()}catch(e){}return}busy=true;attach(P.connect(PRE+code,{reliable:true,serialization:'json',metadata:{sid}}));setTimeout(()=>busy=false,8000)}
@@ -18,5 +18,7 @@ N.ok=()=>!!(window.Peer&&window.RTCPeerConnection);
 N.host=()=>{N.close();role='host';tries=0;mk();tm=setInterval(tick,2000)};
 N.join=n=>{N.close();role='join';code=n;sid=Math.random().toString(36).slice(2);P=new Peer(OPT());P.on('open',()=>{if(!ever)dial()});P.on('error',err);tm=setInterval(tick,2000);const p=P;setTimeout(()=>{if(p===P&&!ever){N.close();ev('fail','webrtc')}},25000)};
 N.send=d=>{const q={n:++sn,d};out.push(q);raw(q)};
+// とどかなくても いい もの（いちなど）。まえのが たまっていたら おくらない
+N.fast=f=>{try{if(C&&C.open&&(C.dataChannel?C.dataChannel.bufferedAmount:0)<4000)C.send({f})}catch(e){}};
 N.close=()=>{clearInterval(tm);const p=P;P=C=null;try{p&&p.destroy()}catch(e){}out=[];sn=rn=0;sid='';ever=busy=false;lost=0};
 N.role=()=>role;N._cut=()=>{const c=C;c&&c.close();drop()};return N})();
