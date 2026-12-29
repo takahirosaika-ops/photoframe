@@ -23,6 +23,7 @@ body{background:var(--felt);color:var(--ink);font:800 17px/1.4 "M PLUS Rounded 1
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(40,24,12,.55);z-index:1000;padding:10px;text-align:center}
 .rk{display:flex;gap:16px;justify-content:center;align-items:flex-end;flex-wrap:wrap}.rk>div{display:grid;justify-items:center;gap:3px}.rk .av{width:72px;height:72px}.rk .w .av{width:98px;height:98px;background:var(--sun)}
 #turn{position:fixed;inset:0;background:var(--felt);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:20px;z-index:2000}#turn .btn{color:var(--ink)}
+.stk{position:sticky;bottom:-17px;background:var(--cream);width:100%;padding:8px 0;z-index:3;flex:none}.mn .st{width:148px;font-size:13px;gap:6px;padding-right:6px;white-space:nowrap;overflow:hidden}.mn .st .av{width:36px;height:36px}#rs.mn{grid-template-columns:auto auto;gap:5px}#rs.mn>:not(.st){grid-column:1/-1}
 @media(orientation:portrait){#turn:not(.no){display:flex}#rm{grid-template-columns:1fr}}
 @media(max-height:620px){.pan{gap:10px}.card{gap:8px;padding:11px 18px}.gs .btn{min-height:78px}.gs svg{height:36px}.st .av{width:38px;height:38px}#rs{gap:5px}}
 @media(max-height:420px){.btn{min-height:40px;padding:3px 13px}.big{min-height:54px;padding:4px 20px}.pan{gap:7px;padding:5px 10px}.av{width:46px;height:46px}#code,#kc{font-size:40px}#pad .btn{min-height:42px}.op .btn{min-height:38px}.rk .av{width:52px;height:52px}.rk .w .av{width:66px;height:66px}#quit{min-height:36px;top:5px}#home h1{font-size:36px}}

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>みんなで トランプ</title><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800&display=swap"><link rel="stylesheet" href="../table.css?v=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@800&display=swap"><link rel="stylesheet" href="../table.css?v=2">
 <style>
 .c{position:absolute;left:0;top:0;width:100px;height:140px;transform-origin:0 0;transition:transform .42s cubic-bezier(.3,.9,.4,1),opacity .3s;pointer-events:none}.c svg{width:100%;height:100%;display:block;overflow:visible}.c.b{pointer-events:auto;cursor:pointer}.c.fl svg{animation:fl .3s}@keyframes fl{0%{transform:scaleX(.05)}}.c svg{transform-origin:50% 50%}.c.dim svg{opacity:1;filter:none}.c.dim:after{content:"";position:absolute;inset:0;border-radius:11px;background:rgba(59,36,23,.38)}.c.hot:before{content:"";position:absolute;inset:-7px;border-radius:17px;background:var(--sun)}.c svg{position:relative}
 #slots{position:absolute;inset:0}.sl{position:absolute;border-radius:9%/7%;border:2px dashed #ffffff55;color:#ffffff77;display:grid;place-items:center;line-height:1}
 </style></head><body>
-<script src="../peerjs.min.js"></script><script src="../net4.js?v=1"></script><script src="../table.js?v=1"></script>
+<script src="../peerjs.min.js"></script><script src="../net4.js?v=1"></script><script src="../table.js?v=3"></script>
 <script>
 /* カード c＝マーク*13+すうじ-1（0〜51）、52＝ババ。u＝1まいごとの ふだばんごう（うらむきでも おなじ ふだを うごかすため） */
 const SU=[['M0-34C10-20 32-8 32 10C32 26 12 28 4 17Q5 30 13 35H-13Q-5 30-4 17C-12 28-32 26-32 10C-32-8-10-20 0-34Z','#34406e'],['M0 33C-30 10-34-4-32-14C-29-32-8-32 0-15C8-32 29-32 32-14C34-4 30 10 0 33Z','#e23f4e'],['M0-35L27 0L0 35L-27 0Z','#f0862c'],['M0-34C16-34 19-16 10-7C24-14 35-2 30 10C25 23 8 21 4 12Q5 28 13 35H-13Q-5 28-4 12C-8 21-25 23-30 10C-35-2-24-14-10-7C-19-16-16-34 0-34Z','#3c8f55']],RN=['A',2,3,4,5,6,7,8,9,10,'J','Q','K'],rk=c=>c%13,su=c=>c/13|0;

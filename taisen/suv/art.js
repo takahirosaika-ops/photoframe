@@ -1,0 +1,33 @@
+/* え（ぜんぶ じぶんで かいた SVG）。-50〜50 の なかに かく */
+const S3=`stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`,ey=(x,y,s=1,c=INK)=>[-1,1].map(k=>`<ellipse cx="${k*x}" cy="${y}" rx="${4.6*s}" ry="${6.4*s}" fill="${c}"/><circle cx="${k*x+1.6*s}" cy="${y-2.4*s}" r="${1.6*s}" fill="#fff"/>`).join(''),br=(x,y,c=INK)=>`<path d="M${-x-7} ${y-5}L${-x+6} ${y+2}M${x+7} ${y-5}L${x-6} ${y+2}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`,mo=(y,w=8)=>`<path d="M${-w} ${y}Q0 ${y+w} ${w} ${y}" fill="none" stroke="${INK}" stroke-width="3.500" stroke-linecap="round"/>`,P=(d,c,s=1)=>`<path d="${d}" fill="${c}" ${s?S3:''}/>`,O=(x,y,a,b,c,s=1)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" ${s?S3:''}/>`,two2=f=>f(-1)+f(1),CR=y=>`<g transform="translate(0 ${y})">${P('M-22 6L-27-17L-12-6L0-23L12-6L27-17L22 6Z','#ffcf4a')}${O(0,-1,3.5,3.5,'#e4513a',0)}</g>`;
+const EN=[
+ ()=>P('M-40 32Q-46-2-22-22Q0-40 22-22Q46-2 40 32Q20 40 0 38Q-20 40-40 32Z','#79d36a')+O(-17,-13,8,5,'#d6ffcb',0)+ey(13,4)+mo(16),
+ ()=>two2(s=>P(`M${s*14}-6L${s*46}-28Q${s*50}-4 ${s*42} 14L${s*32} 6L${s*25} 18L${s*14} 10Z`,'#8c6bd1'))+two2(s=>P(`M${s*5}-18L${s*18}-38L${s*21}-12Z`,'#6b4bb0'))+O(0,2,24,23,'#8c6bd1')+ey(9,-2)+P('M-8 11H8L5 18L2 12H-2L-5 18Z','#fff'),
+ ()=>P('M-17 2Q-22 38 0 40Q22 38 17 2Z','#fff1d6')+P('M-44 6Q-42-38 0-40Q42-38 44 6Q0 20-44 6Z','#e5553f')+O(-20,-16,8,7,'#fff',0)+O(12,-24,7,6,'#fff',0)+O(28,-5,6,5,'#fff',0)+ey(8,22,.8)+br(9,14),
+ ()=>P('M-32 34V-6C-32-48 32-48 32-6V34L21 25L11 37L0 26L-11 37L-21 25Z','#fff')+ey(12,-8,1.1)+P('M-9 8H9Q8 24 0 24Q-8 24-9 8Z','#8a5a7a')+two2(s=>O(s*22,5,5,3.5,'#ffb3c4',0)),
+ ()=>P('M-5-26L-2-42L10-40L6-26Z','#5c9a45')+O(0,4,42,33,'#f08a2c')+O(0,4,20,33,'#f7a24b',0)+`<path d="M-20-23Q-30 4-20 33M20-23Q30 4 20 33" fill="none" stroke="#c4641a" stroke-width="3"/>`+P('M-25-3L-8-8L-12 8Z',INK,0)+P('M25-3L8-8L12 8Z',INK,0)+P('M-22 15L-12 19L-7 14L0 20L7 14L12 19L22 15Q14 30 0 30Q-14 30-22 15Z',INK,0),
+ ()=>P('M-33-22L-6-40L30-28L40 8L22 36L-24 35L-40 6Z','#a5dcf5')+P('M-33-22L-6-40L30-28L4-16Z','#dcf4ff',0)+ey(13,2)+br(13,-9)+mo(18,7),
+ ()=>P('M0 40C-38 40-42 4-24-14C-22-2-14-4-12-12C-10-28-2-36 6-46C6-32 18-26 24-12C28-16 28-20 27-24C46 4 38 40 0 40Z','#ff7a2e')+P('M0 37C-20 37-24 16-10 4C-6 12 2 8 4-6C16 4 24 36 0 37Z','#ffd34d',0)+ey(10,14)+mo(24,6),
+ ()=>P('M-42 26L-38-12L-16-38L20-36L42-8L38 28L10 38L-22 37Z','#9a948c')+P('M-38-12L-16-38L20-36L8-16Z','#c1bbb2',0)+`<path d="M22-20L30-4L22 6" fill="none" stroke="#6b665f" stroke-width="3.500"/>`+ey(13,3)+br(13,-8)+`<path d="M-10 22H10" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`,
+ ()=>P('M-45 36Q-50-2-26-20Q0-34 26-20Q50-2 45 36Q22 45 0 42Q-22 45-45 36Z','#4fbf74')+O(-20,-8,9,5,'#c9ffd9',0)+ey(15,6,1.3)+br(16,-7)+P('M-15 21H15Q12 35 0 35Q-12 35-15 21Z','#8a2f3c')+CR(-25),
+ ()=>P('M-42 42V2C-42-46 42-46 42 2V42L28 31L14 45L0 32L-14 45L-28 31Z','#d9ccff')+two2(s=>P(`M${s*38} 6L${s*50}-6L${s*49} 18Z`,'#d9ccff'))+ey(15,-3,1.4,'#7a2f8a')+br(16,-18)+P('M-14 14H14L10 22L6 16L2 23L-2 16L-6 23L-10 16Z',INK,0)+CR(-32),
+ ()=>two2(s=>P(`M${s*20}-28L${s*40}-46L${s*34}-18Z`,'#7a8aa8'))+P('M-44 38Q-50 0-34-20Q-20-38 0-37Q20-38 34-20Q50 0 44 38L30 33L20 42L8 34L-4 43L-16 34L-28 42Z','#f3f8ff')+O(0,3,27,22,'#a9c4e8')+ey(12,-1,1.2)+br(13,-12)+P('M-13 12H13V18L8 13L3 20L-2 13L-8 20L-13 14Z','#fff'),
+ ()=>P('M-46 34L-44-4L-28-14L-22-36L4-44L26-34L30-14L46-2L47 34L20 43L-18 43Z','#5a4a48')+`<path d="M-34 6L-22 18L-26 34M30-6L22 14L34 30M-8 38L0 26L10 36" fill="none" stroke="#ff8a2e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`+P('M-22-14L-5-7L-20 1Z','#ffd34d')+P('M22-14L5-7L20 1Z','#ffd34d')+P('M-15 13L-8 18L0 12L8 18L15 13L10 25H-10Z','#ff8a2e')];
+const STAR='M0-42L12-14L42-11L19 9L27 39L0 23L-27 39L-19 9L-42-11L-12-14Z',WI={
+ star:P(STAR,'#ffd34d'),boom:P('M-38 24Q-30-34 30-38Q42-38 38-26Q-4-20-20 30Q-32 40-38 24Z','#5aa7e6')+`<path d="M-22 6L-32 2M10-28L6-36" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+ orb:P('M0-18C24-32 42-4 24 26C14 40 6 34 0 32C-6 34-14 40-24 26C-42-4-24-32 0-18Z','#e4513a')+P('M0-18Q0-34 12-40','none')+O(16,-30,10,5,'#5cb04a')+O(-16,-2,5,8,'#ffb9a8',0),
+ aura:`<circle r="38" fill="#ffe89a" ${S3}/><circle r="22" fill="#ffc23a"/>`+Array.from({length:8},(_,i)=>`<path d="M0-26V-34" transform="rotate(${i*45})" stroke="#f08a2c" stroke-width="5" stroke-linecap="round"/>`).join(''),
+ thun:P('M8-44L-26 6H-4L-10 44L28-10H5Z','#ffe14d'),bomb:P('M-9-40H9V-22Q28-12 28 12Q28 40 0 40Q-28 40-28 12Q-28-12-9-22Z','#7cc7a8')+P('M-23 14Q-8 6 0 14Q10 21 23 12Q22 35 0 35Q-22 35-23 14Z','#ff7a2e',0)+P('M-11-46H11V-37H-11Z','#c98a4b'),
+ miss:`<g transform="rotate(45)">${P('M-13 26L-27 38V14L-13 4ZM13 26L27 38V14L13 4Z','#ffcf4a')}${P('M0-46Q17-24 13 28H-13Q-17-24 0-46Z','#fff')}${P('M0-46Q11-32 13-18H-13Q-11-32 0-46Z','#e4513a')}${O(0,-2,6,6,'#5aa7e6')}${P('M-8 28H8L0 46Z','#ff8a2e')}</g>`,
+ bubb:`<circle r="38" fill="#c5efffaa" ${S3}/><path d="M-24-8Q-20-26-4-28" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="16" cy="16" r="6" fill="#ffd3f0"/>`,
+ chi:`<circle cy="12" r="25" fill="none" stroke="${INK}" stroke-width="17"/><circle cy="12" r="25" fill="none" stroke="#ffcf4a" stroke-width="9"/>`+P('M-15-22L-8-40H8L15-22L0-6Z','#e4513a'),
+ hay:`<circle r="37" fill="#fff" ${S3}/><path d="M0-22V0L16 10" fill="none" stroke="#e4513a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`+P('M-7-46H7V-36H-7Z','#ffcf4a'),
+ kut:P('M-30-34H0V-8Q34-2 40 22V32H-30Z','#5aa7e6')+P('M-32 24H42V36H-32Z','#fff')+`<path d="M-44-14H-36M-48 2H-37M-44 18H-37" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`,
+ jis:P('M-36-30H-12V6Q0 18 12 6V-30H36V8Q34 40 0 40Q-34 40-36 8Z','#e4513a')+P('M-36-34H-12V-16H-36ZM12-34H36V-16H12Z','#fff'),
+ hea:P('M0 38C-64-4-34-50 0-18C34-50 64-4 0 38Z','#ff6f8e')+O(-20,-16,7,6,'#ffd0da',0),
+ ook:P('M-14 4Q-18 38 0 40Q18 38 14 4Z','#fff1d6')+P('M-42 8Q-40-38 0-40Q40-38 42 8Q0 20-42 8Z','#9a6bd8')+O(-18,-14,8,7,'#fff',0)+O(14,-20,7,6,'#fff',0),
+ heal:P('M-34-6Q-34-32 0-32Q34-32 34-6Q34 30 0 32Q-34 30-34-6Z','#fff1d6')+P('M-7-20H7V-7H20V7H7V20H-7V7H-20V-7H-7Z','#e4513a'),
+ coin:`<circle r="36" fill="#ffcf4a" ${S3}/><circle r="24" fill="#ffe28a"/>`,mag:'',box:P('M-36-10H36V34H-36Z','#c98a4b')+P('M-40-26H40V-8H-40Z','#e4513a')+P('M-8-26H8V34H-8Z','#ffcf4a')};WI.mag=WI.jis;
+const GEM=['#5ad1ff','#7ae07a','#ffb03a'].map(c=>P('M0-36L26-6L0 38L-26-6Z',c)+P('M0-36L8-6L0 38L-26-6Z','#ffffff66',0));
+const body=(k,c)=>two2(s=>O(s*11,42,9,6,'#6b4a35'))+P('M-20 14H20Q25 40 0 41Q-25 40-20 14Z',c)+`<g transform="translate(0 -9) scale(.92)">${face(AV[k][0])}</g>`+P('M-23 17Q0 28 23 17L21 25Q0 34-21 25Z','#fff');
+const PCOL=['#e4513a','#3f7fd8'];
