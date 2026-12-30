@@ -82,7 +82,7 @@ body.asobi{background:#000}
 <g id="onig" stroke="#22302a" stroke-width="3.5" stroke-linejoin="round"><path d="M40 82v8M60 82v8" stroke-width="6" stroke-linecap="round"/><path d="M50 14Q58 14 64 25L87 68Q92 86 74 87H26Q8 86 13 68L36 25Q42 14 50 14Z" fill="#fff"/><path d="M34 60H66V87H34Z" fill="#26382f"/><g stroke="none" fill="#22302a"><circle cx="42" cy="44" r="4.6"/><circle cx="58" cy="44" r="4.6"/></g><path d="M45 52q5 7 10 0" fill="none" stroke-width="3" stroke-linecap="round"/><g stroke="none" fill="#ff8a7a"><ellipse cx="32" cy="53" rx="5" ry="3"/><ellipse cx="68" cy="53" rx="5" ry="3"/></g></g>
 <g id="gem"><path d="M0-30L26-12L16 26H-16L-26-12Z" fill="var(--g)"/><path d="M0-30L26-12L0-2L-26-12Z" fill="#fff" opacity=".55"/><path d="M0-2L16 26H-16Z" fill="#fff" opacity=".28"/></g>
 </defs></svg>
-<script src="save.js?v=8674400"></script>
+<script src="save.js?v=8674764"></script>
 <script>
 {
 /* =====================================================================
@@ -211,6 +211,8 @@ function hk(m){card(`<h2>まえの まちから ひっこし</h2><p>${m||'まえ
 $('me').onclick=()=>who();
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){hidT=Date.now();SAVE.sync({push:1,keep:1});SAVE.stow();return}if(!SAVE.linked()||!hidT||Date.now()-hidT<30e3)return;
  /* はなれて いる あいだに、ほかの たんまつで すすんで いたら よみなおす */const n=await SAVE.sync({live:1}),f=play.querySelector('iframe');if(n>0&&f&&now)f.contentWindow.location.reload()});
+/* ゲームが きろくを かいたら（ステージや レースが おわった ときなど）、4びょう まって おくる。つづけて おくるのは 12びょう あけて */
+let evT=0,evL=0;addEventListener('storage',e=>{if(!now||!e.key||!SAVE.isK(e.key)||evT||!SAVE.linked()||SAVE.guest)return;evT=setTimeout(()=>{evT=0;evL=Date.now();SAVE.sync({push:1})},Math.max(4000,evL+12000-Date.now()))});
 setInterval(()=>{if(!document.hidden&&now){if(SAVE.linked())SAVE.sync({push:1});else SAVE.stow()}},45e3);
 (async()=>{const h=location.hash;let bk=false;if(h==='#min'){history.replaceState(null,'',location.pathname+location.search)}
  try{await SAVE.init();bk=await SAVE.back()}catch(e){card('<h2>この ブラウザでは、ひと ごとの ほぞんが つかえないみたい</h2><p>シークレット モードなら、ふつうの がめんで ひらいてね</p>');return}
