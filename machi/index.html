@@ -20,9 +20,9 @@ button:focus-visible{outline:5px solid var(--red);outline-offset:-5px;border-rad
 #bg{position:absolute;inset:0;width:100%;height:100%}
 header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(8px,2.4vh,20px) 18px 0}
 h1{margin:0;font:400 clamp(27px,8.5vh,56px)/1.1 "Yusei Magic","M PLUS Rounded 1c",sans-serif;color:#fff;text-shadow:0 3px 0 #2a7ea6}
-.hb{display:flex;gap:10px;align-items:center}.hbt{background:var(--paper);border-radius:16px;min-height:46px;padding:4px 16px;box-shadow:0 4px 0 rgba(43,42,61,.3)}.hbt.on{background:#ffd23f}
+.hb{display:flex;gap:10px;align-items:center}.hbt{background:var(--paper);border-radius:16px;min-height:46px;padding:4px 16px;box-shadow:0 4px 0 rgba(43,42,61,.3)}
 #me{position:relative;width:58px;height:58px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 4px var(--ink)}#me img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:50%;display:block}#me i{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 3px var(--ink);background:#c9c9d2}#me i.ok{background:#4dbb5a}#me i.sync{background:#ffd23f}#me i.ng{background:#e8483c}
-.shop em{position:absolute;right:3%;top:5%;font-style:normal;font-size:clamp(12px,3.6vh,18px);background:#ffd23f;border-radius:14px;padding:1px 10px;box-shadow:0 0 0 3px var(--ink)}
+.shop em{position:absolute;right:3%;top:5%;font-style:normal;font-size:clamp(12px,3.6vh,18px);background:#ffd23f;border-radius:14px;padding:1px 10px;box-shadow:0 0 0 3px var(--ink)}.shop em.s{background:#fff}
 .dl{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:rgba(43,42,61,.6);padding:10px}.cd{background:var(--paper);border-radius:24px;box-shadow:0 0 0 5px var(--ink);padding:16px 22px;max-width:min(860px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;justify-items:center;text-align:center}.cd h2{margin:0;font:400 clamp(22px,5vh,34px)/1.2 "Yusei Magic","M PLUS Rounded 1c",sans-serif}.cd p{margin:0;max-width:36em}
 .pp{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;padding:6px}.pp button{width:clamp(84px,19vh,132px);aspect-ratio:1;border-radius:50%;background:#e9f6ff;box-shadow:0 0 0 4px var(--ink);display:grid;place-items:center;overflow:hidden;font-size:40px}.pp button.on{background:#ffd23f;box-shadow:0 0 0 4px var(--ink),0 0 0 9px #ffd23f}.pp img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}.pp.sm button{width:clamp(62px,13vh,86px)}
 .rw{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.b2{background:#fff;border-radius:16px;box-shadow:inset 0 0 0 3px var(--ink);min-height:46px;padding:5px 18px}.b2.go{background:#ffd23f}.b2:disabled{opacity:.45}.cd textarea{width:min(560px,80vw);height:84px;border-radius:12px;border:3px solid var(--ink);padding:8px;font-size:16px;user-select:text;-webkit-user-select:text}
@@ -44,7 +44,7 @@ h1{margin:0;font:400 clamp(27px,8.5vh,56px)/1.1 "Yusei Magic","M PLUS Rounded 1c
 <path d="M0 420Q180 300 380 390T760 370T1200 400V600H0Z" fill="#8fd488"/><path d="M0 470Q260 400 560 450T1200 440V600H0Z" fill="#6cbf6d"/>
 <rect y="520" width="1200" height="80" fill="#f3dfb6"/><rect y="520" width="1200" height="9" fill="#d9bd85"/>
 </svg>
-<header><h1>ゲームの まち</h1><div class="hb"><button class="hbt" id="fMin">ふたりで・みんなで</button><button class="hbt" id="full">おおきく</button><button id="me" aria-label="あそぶ ひとを かえる"></button></div></header><div id="street"></div><button class="ar" id="arL" aria-label="ひだりを みる" hidden><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L9 15l10 10"/></svg></button><button class="ar" id="arR" aria-label="みぎを みる" hidden><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5l10 10-10 10"/></svg></button></main>
+<header><h1>ゲームの まち</h1><div class="hb"><button class="hbt" id="full">おおきく</button><button id="me" aria-label="あそぶ ひとを かえる"></button></div></header><div id="street"></div><button class="ar" id="arL" aria-label="ひだりを みる" hidden><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5L9 15l10 10"/></svg></button><button class="ar" id="arR" aria-label="みぎを みる" hidden><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5l10 10-10 10"/></svg></button></main>
 <style>
 #play{position:fixed;inset:0;background:var(--ink);z-index:3}#play iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 #wait{position:absolute;inset:0;display:grid;place-content:center;color:#fff;font-size:24px}
@@ -82,7 +82,7 @@ body.asobi{background:#000}
 <g id="onig" stroke="#22302a" stroke-width="3.5" stroke-linejoin="round"><path d="M40 82v8M60 82v8" stroke-width="6" stroke-linecap="round"/><path d="M50 14Q58 14 64 25L87 68Q92 86 74 87H26Q8 86 13 68L36 25Q42 14 50 14Z" fill="#fff"/><path d="M34 60H66V87H34Z" fill="#26382f"/><g stroke="none" fill="#22302a"><circle cx="42" cy="44" r="4.6"/><circle cx="58" cy="44" r="4.6"/></g><path d="M45 52q5 7 10 0" fill="none" stroke-width="3" stroke-linecap="round"/><g stroke="none" fill="#ff8a7a"><ellipse cx="32" cy="53" rx="5" ry="3"/><ellipse cx="68" cy="53" rx="5" ry="3"/></g></g>
 <g id="gem"><path d="M0-30L26-12L16 26H-16L-26-12Z" fill="var(--g)"/><path d="M0-30L26-12L0-2L-26-12Z" fill="#fff" opacity=".55"/><path d="M0-2L16 26H-16Z" fill="#fff" opacity=".28"/></g>
 </defs></svg>
-<script src="save.js?v=8672730"></script>
+<script src="save.js?v=8673277"></script>
 <script>
 {
 /* =====================================================================
@@ -151,9 +151,8 @@ const GAMES=[
 ];
 const SOON=`<div class="shop soon" aria-label="つぎの ゲームは じゅんびちゅう"><svg viewBox="0 0 300 330"><path d="M40 320V214H260V320Z" fill="#cfa46a" ${st}/><path d="M40 250H260M40 285H260M95 214V320M150 214V320M205 214V320" stroke="#a87c43" stroke-width="4"/><path d="M60 214V60M60 60H236M60 92L98 60M206 60V112" stroke="#f0a32c" stroke-width="13" fill="none"/><path d="M190 112H222V138H190Z" fill="#7d8797" ${st}/><rect x="14" y="118" width="272" height="54" rx="12" fill="#fffdf6" ${st}/><g transform="translate(150 300)"><path d="M-24 18L-7-32H7L24 18Z" fill="#ff7a2e" ${st}/><path d="M-13-10H13L17 3H-17Z" fill="#fff"/><path d="M-34 18H34" stroke="${K}" stroke-width="8" stroke-linecap="round"/></g></svg><b>つぎは なにかな？</b></div>`;
 const $=i=>document.getElementById(i),play=$('play'),street=$('street');
-street.innerHTML=GAMES.map(g=>`<button class="shop" id="g-${g.id}" aria-label="${g.n}で あそぶ" ${g.m?'data-m':''}><svg viewBox="0 0 300 330">${g.art}${sign(g.sg)}</svg><b>${g.n.replace(' ',g.n.length>9?'<br>':' ')}</b>${g.m?`<em>${g.id==='quiz'?'12にん':g.id==='card'?'4にん':'2にん'}まで</em>`:''}</button>`).join('')+SOON;
+street.innerHTML=GAMES.map(g=>`<button class="shop" id="g-${g.id}" aria-label="${g.n}で あそぶ" ${g.m?'data-m':''}><svg viewBox="0 0 300 330">${g.art}${sign(g.sg)}</svg><b>${g.n.replace(' ',g.n.length>9?'<br>':' ')}</b><em ${g.m?'':'class=s'}>${g.id==='quiz'?12:g.id==='card'?4:g.m?2:1}にんまで</em></button>`).join('')+SOON;
 GAMES.forEach(g=>$('g-'+g.id).onclick=()=>openG(g));
-const only=v=>{$('fMin').classList.toggle('on',v);for(const b of street.children)b.hidden=v&&!('m' in b.dataset);street.scrollLeft=0;arrows()};$('fMin').onclick=()=>only(!$('fMin').classList.contains('on'));
 const arrows=()=>{$('arL').hidden=street.scrollLeft<20;$('arR').hidden=street.scrollLeft>street.scrollWidth-street.clientWidth-20};street.addEventListener('scroll',arrows,{passive:true});const ro=new ResizeObserver(arrows);ro.observe(street);
 for(const [b,d] of[['arL',-1],['arR',1]])$(b).onclick=()=>street.scrollBy({left:d*street.clientWidth*.7,behavior:'smooth'});
 const canF=!!document.documentElement.requestFullscreen&&document.fullscreenEnabled!==false;
@@ -202,7 +201,7 @@ $('me').onclick=()=>who();
 document.addEventListener('visibilitychange',async()=>{if(document.hidden){hidT=Date.now();SAVE.sync({push:1,keep:1});SAVE.stow();return}if(!SAVE.linked()||!hidT||Date.now()-hidT<30e3)return;
  /* はなれて いる あいだに、ほかの たんまつで すすんで いたら よみなおす */const n=await SAVE.sync({live:1}),f=play.querySelector('iframe');if(n>0&&f&&now)f.contentWindow.location.reload()});
 setInterval(()=>{if(!document.hidden&&now){if(SAVE.linked())SAVE.sync({push:1});else SAVE.stow()}},45e3);
-(async()=>{const h=location.hash;let bk=false;if(h==='#min'){history.replaceState(null,'',location.pathname+location.search);only(true)}
+(async()=>{const h=location.hash;let bk=false;if(h==='#min'){history.replaceState(null,'',location.pathname+location.search)}
  try{await SAVE.init();bk=await SAVE.back()}catch(e){card('<h2>この ブラウザでは、ひと ごとの ほぞんが つかえないみたい</h2><p>シークレット モードなら、ふつうの がめんで ひらいてね</p>');return}
  if(h.startsWith('#hk=')){history.replaceState(null,'',location.pathname);try{imp=await SAVE.unpack(h)}catch(e){}}meB();
  if(bk==='ok'&&SAVE.cur){/* この たんまつに いる ぜんいんの ぶんを おくる */wait('みんなの データを そろえて いるよ…');const c=SAVE.cur;for(const p of await SAVE.people())if(p!==c){await SAVE.choose(p);if(Object.keys(SAVE.here()).length)await SAVE.sync()}await SAVE.choose(c);await SAVE.sync();meB()}
