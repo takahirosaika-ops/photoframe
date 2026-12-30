@@ -112,4 +112,4 @@ let mt=0,mi=0;const BASS=[[45,45,48,45,43,43,47,43],[41,41,45,41,40,40,44,47]],L
 function mn(n,s,d,v,ty){const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=mf(n);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d+.02)}
 function music(){if(!ac||mute||!sv.mus||scr!=='play'||!V||V.ph==='end'||ac.state!=='running'){mt=0;return}const n=ac.currentTime;if(!mt)mt=n+.05;const st=60/(V.bs?152:134)/2;while(mt<n+.18){const k=mi%32,r=TR[V.st],q=V.ph==='lv'?.35:1;const b=BASS[k>>4&1][(k>>1)&7];if(k%2===0)mn(b+r,mt,st*1.6,.075*q,'triangle');const l=LEAD[k];if(l&&(mi>>5)%4!==3)mn(l+r,mt,st*1.3,.03*q,'square');if(k%4===2)mn(b+24+r,mt,.05,.02*q,'square');mt+=st;mi++}}
 requestAnimationFrame(frame);home();window.SU={G:()=>G,V:()=>V,scr:()=>scr,sv,hold:()=>hold,go,lob,sp:SP};
-</script><script src="../back.js"></script></body></html>
+</script><script src="../back.js?v=2"></script></body></html>

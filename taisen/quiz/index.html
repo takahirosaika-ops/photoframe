@@ -56,4 +56,4 @@ function edit(){lst();$('em').textContent='';$('ed').hidden=false}
 $('mkq').onclick=()=>{au();sfx('tap');edit()};$('ex').onclick=()=>{$('ed').hidden=true;const b=document.querySelector('[data-o=g].on');b&&!$('room').hidden&&b.click()};
 $('es').onclick=()=>{const q=$('eq').value.trim(),c=[0,1,2,3].map(i=>$('e'+i).value.trim()),a=+document.querySelector('[name=ea]:checked').value;if(!q||c.some(t=>!t)){$('em').textContent='もんだいと、こたえを 4つ ぜんぶ かいてね';return}if(new Set(c).size<4){$('em').textContent='おなじ こたえが あるよ';return}const L=MY();if(L.length>=100){$('em').textContent='100もんまで だよ';return}L.push([q,c[a],...c.filter((_,i)=>i!==a),'']);wr('minna-quiz-my',L);sfx('ok');for(const k of['eq','e0','e1','e2','e3'])$(k).value='';$('em').textContent='';lst()};
 $('el').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.textContent==='けす'){b.textContent='ほんとうに けす';b.classList.add('go');return}const L=MY();L.splice(+b.dataset.d,1);wr('minna-quiz-my',L);lst()};
-</script><script src="../back.js"></script></body></html>
+</script><script src="../back.js?v=2"></script></body></html>

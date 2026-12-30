@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おひめさま がくしゅう</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしい絵本。字は少なく、大きく。声は「きいて こたえる」もんだい（はじめの おと）と、じゅうにしの なまえだけ
+   IDEA: 絵本の1ページ＝おうちの断面。そこに買ったものがふえていく
+   PICTURE: 用意されたおうちの絵を画面いっぱいに。上に買ったものを重ねる
+   COLOUR and TYPE: 木の茶色・額のセージ・ももいろのアクセント／Zen Maru Gothic
+   LAYOUT: ヘッダー(おかね)→絵→大きいボタン3つ。スマホ縦で1画面 */
+:root{color-scheme:light dark;--bg:light-dark(#f6efe3,#2a2520);--card:light-dark(#fffaf2,#3a332c);--ink:light-dark(#4a3424,#f3e7d6);--sub:light-dark(#8a7360,#c7b49e);--sage:light-dark(#9a9c88,#6f7262);--pink:#e9708f;--pinkd:#c94f70;--ok:#4f9a62;--line:light-dark(#e3d4bf,#55493e);--hole:var(--card)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 40px}
+.hd{position:sticky;top:0;z-index:5;background:var(--sage);display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff}
+.hd h1{flex:1;font-size:17px;margin:0;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{width:46px;height:46px;border-radius:14px;border:0;background:rgba(255,255,255,.22);display:grid;place-items:center;cursor:pointer}
+.money{background:var(--card);color:var(--ink);border-radius:999px;padding:4px 14px 4px 6px;display:flex;align-items:center;gap:6px;font-weight:900;font-size:20px;white-space:nowrap}
+.money small{font-size:13px}
+.scene{position:relative;margin:12px -12px 0;border-bottom:6px solid var(--sage)}
+.scene>svg{display:block;width:min(100%,calc(96vh * 760 / 1280));height:auto;margin:0 auto}
+.scene{background:#bfe0f0}
+.ovi{transform-box:fill-box;transform-origin:center}
+.ovi.pop{animation:pop2 .6s ease-out}
+@keyframes pop2{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.ov{position:absolute;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.ov svg{width:100%;height:auto;display:block}
+.pop{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.2)}70%{transform:translate(-50%,-50%) scale(1.2)}100%{transform:translate(-50%,-50%) scale(1)}}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.bigb{border:0;border-radius:22px;padding:14px 6px 12px;background:var(--card);color:var(--ink);font:900 20px "Zen Maru Gothic",sans-serif;box-shadow:0 5px 0 var(--line);cursor:pointer;display:grid;justify-items:center;gap:4px}
+.bigb:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.bigb svg{width:54px;height:54px}
+.purse{margin-top:14px;background:var(--card);border-radius:18px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.purse b{font-size:15px;color:var(--sub);width:100%}
+.cc{display:flex;align-items:center;gap:4px;font-weight:900;font-size:18px}
+h2{font-size:24px;margin:18px 0 8px;font-weight:900}
+.note{font-size:14px;color:var(--sub)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{border:0;border-radius:22px;padding:14px 8px;background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--line);font:900 19px "Zen Maru Gothic",sans-serif;cursor:pointer;display:grid;gap:6px;justify-items:center}
+.tile .ex{font-size:22px;white-space:nowrap;letter-spacing:.1em;color:var(--pinkd)}
+.tile small{font:700 13px "Zen Maru Gothic";color:var(--sub)}
+.qprog{display:flex;gap:6px;justify-content:center;margin:14px 0 6px}
+.qprog i{width:16px;height:16px;border-radius:50%;background:var(--line)}
+.qprog i.on{background:var(--pink)}
+.qcard{background:var(--card);border-radius:24px;padding:18px 12px;text-align:center;min-height:200px;display:grid;place-items:center;gap:10px}
+.say{border:0;background:var(--sage);color:#fff;border-radius:999px;padding:8px 16px;font:700 16px "Zen Maru Gothic";display:inline-flex;gap:6px;align-items:center;cursor:pointer;min-height:44px}
+.kana{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.kana span{width:56px;height:64px;border-radius:14px;border:3px solid var(--line);display:grid;place-items:center;font-size:38px;font-weight:900;background:var(--bg)}
+.kana span.q{border-color:var(--pink);border-style:dashed;color:var(--pink)}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.ch{border:0;border-radius:20px;min-height:84px;background:var(--card);color:var(--ink);font:900 40px "Zen Maru Gothic",sans-serif;box-shadow:0 5px 0 var(--line);cursor:pointer}
+.ch.good{background:var(--ok);color:#fff}
+.ch.bad{background:var(--line);color:var(--sub)}
+.fb{min-height:34px;text-align:center;font-weight:900;font-size:22px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(92vw,520px);background:var(--pinkd);color:#fff;border-radius:18px;padding:12px 16px;font-weight:900;font-size:19px;text-align:center;z-index:9}
+.toast:empty{display:none}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--pinkd)}
+.apples{display:grid;grid-template-columns:repeat(5,44px);gap:8px;justify-content:center}
+.sum{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.num{display:grid;justify-items:center;gap:6px}
+.num b{font-size:52px;line-height:1}
+.dots5{display:grid;grid-template-columns:repeat(5,14px);gap:4px}
+.dots5 i{width:14px;height:14px;border-radius:50%;background:var(--pink)}
+.coins{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.primary{display:block;width:100%;border:0;border-radius:20px;padding:16px;background:var(--pink);color:#fff;font:900 22px "Zen Maru Gothic";box-shadow:0 5px 0 var(--pinkd);cursor:pointer;margin-top:16px}
+.primary:disabled{background:var(--line);box-shadow:none;color:var(--sub)}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tab{flex:1;border:0;border-radius:999px;padding:10px;font:900 18px "Zen Maru Gothic";background:var(--card);color:var(--ink);cursor:pointer;min-height:46px}
+.tab.on{background:var(--pink);color:#fff}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.item{border:0;border-radius:20px;background:var(--card);color:var(--ink);padding:12px 8px;display:grid;justify-items:center;gap:4px;box-shadow:0 5px 0 var(--line);cursor:pointer;font-family:"Zen Maru Gothic"}
+.item svg{width:72px;height:72px}
+.item .nm{font-weight:900;font-size:18px}
+.price{font-weight:900;font-size:24px;color:var(--pinkd);white-space:nowrap}
+.price small{font-size:14px}
+.item.own{opacity:.6}
+.tag{font-size:13px;background:var(--ok);color:#fff;border-radius:999px;padding:1px 10px}
+.paybox{background:var(--card);border-radius:22px;padding:14px;margin-top:12px}
+.paybox h3{margin:0 0 8px;font-size:17px;color:var(--sub)}
+.wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.clerk{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}
+.clerk img{width:118px;height:170px;object-fit:cover;object-position:top;display:block}
+.bubble{position:relative;background:var(--card);border:3px solid #3f5458;border-radius:22px;padding:12px 14px;font-weight:900;font-size:20px;line-height:1.45}
+.bubble::before{content:'';position:absolute;left:-14px;top:40%;border:8px solid transparent;border-right:8px solid #3f5458;border-left:0;width:0;height:0;border-top-width:9px;border-bottom-width:9px;border-right-width:13px}
+.bubble .price{font-size:26px}
+.wc{border:0;background:none;display:grid;justify-items:center;gap:2px;font:900 16px "Zen Maru Gothic";color:var(--ink);cursor:pointer;padding:4px 0}
+.wc:disabled{opacity:.3}
+.tray{min-height:60px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tray button{border:0;background:none;padding:0;cursor:pointer}
+.tot{font-size:26px;font-weight:900;text-align:right}
+.cup{display:flex;flex-wrap:wrap;gap:10px 6px;justify-content:center}
+.cup div{display:grid;justify-items:center;font-size:13px;font-weight:700;color:var(--sub)}
+.row{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;font-weight:900;font-size:20px}
+.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.mine .item.on{outline:4px solid var(--pink)}
+.parent{margin-top:30px;border-top:2px dashed var(--line);padding-top:12px}
+.small{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;font:700 15px "Zen Maru Gothic";cursor:pointer;min-height:44px}
+.coin{flex:none}
+.rain .coin{animation:drop .7s ease-out both}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+.scard{margin-top:14px;background:var(--card);border-radius:18px;padding:12px}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:8px}
+.sgrid i{aspect-ratio:1;border-radius:50%;border:2.5px dashed var(--line);display:grid;place-items:center;font-style:normal;color:var(--sub);font-weight:900;font-size:15px}
+.sgrid i.on{border:0}
+.sgrid i.new{animation:stamp .6s ease-out}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-20deg);opacity:0}60%{transform:scale(.9)}100%{transform:none;opacity:1}}
+.frow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}.frow .note{flex:1}
+.small:disabled{opacity:.45}
+.react{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:10px;min-height:150px;position:relative}
+.react img{height:150px;width:auto}
+.react .bub{background:var(--card);border:3px solid var(--sage);border-radius:18px;padding:8px 12px;font-weight:900;font-size:20px;margin-bottom:70px;min-width:120px;text-align:center}
+.react .bub.good{border-color:var(--ok);color:var(--ok)}.react .bub.bad{border-color:var(--pinkd);color:var(--pinkd)}
+.jump{animation:jump .7s ease-out}
+@keyframes jump{0%,100%{transform:none}30%{transform:translateY(-26px)}50%{transform:translateY(0)}65%{transform:translateY(-10px)}}
+.spark{position:absolute;pointer-events:none;animation:spark .9s ease-out forwards}
+@keyframes spark{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(160deg);opacity:0}}
+.combo{position:absolute;top:0;left:50%;transform:translateX(-50%);font-weight:900;font-size:22px;color:var(--pinkd);white-space:nowrap;animation:pop .6s ease-out}
+.kana.num2 span{font-size:30px}.kana span.dim{color:var(--line)}
+.qask{margin:0;font-size:20px;font-weight:700}
+.bigsay{display:grid;justify-items:center;gap:10px}
+.dotsrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:300px;margin:8px auto 0}
+.dotsrow i{width:24px;height:24px;border-radius:50%;border:3px dashed var(--line)}
+.dotsrow i.on{background:var(--pink);border:0}
+.dotsrow i.gone{background:var(--line);position:relative}.dotsrow i.gone::after{content:'';position:absolute;left:-3px;right:-3px;top:10px;height:4px;background:var(--pinkd);transform:rotate(-45deg);border-radius:2px}
+.sumtxt{font-size:28px;font-weight:900;margin-top:10px}.qm{color:var(--pinkd)}.bn{font-size:52px}
+.ch.sm{font-size:24px}.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mini{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;padding:6px;max-width:150px;margin:auto}
+.big3{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}.bigb{font-size:16px!important}.bigb svg{width:44px!important;height:44px!important}
+.srchain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:12px 0}
+.srw{background:var(--card);border-radius:14px;padding:6px 10px;font-weight:900;font-size:18px;border:3px solid var(--pink)}
+.srw.cat{border-color:#e39a4a}.srw small{display:block;font-size:11px;color:var(--sub)}
+.srarrow{color:var(--sub);font-weight:900}
+.srhead{display:flex;align-items:center;gap:12px;justify-content:center;font-weight:900;font-size:20px}
+.srbig{font-size:56px;color:var(--pinkd);background:var(--card);border-radius:18px;padding:0 18px;border:4px dashed var(--pink)}
+.ch.word{font-size:24px}
+.etorow{display:flex;gap:6px;justify-content:center}.etorow span{width:64px;height:64px;border-radius:14px;border:3px solid var(--line);display:grid;place-items:center;background:var(--bg)}
+.etorow span.q{border:3px dashed var(--pink);color:var(--pink);font-size:34px;font-weight:900}
+.zukan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.zk{border:0;background:var(--card);border-radius:18px;padding:8px 4px;display:grid;justify-items:center;gap:2px;font:900 15px "Zen Maru Gothic";color:var(--ink);box-shadow:0 4px 0 var(--line);cursor:pointer;position:relative}
+.zk b{position:absolute;top:4px;left:8px;font-size:13px;color:var(--pinkd)}.zk.on{outline:4px solid var(--pink)}
+@media (prefers-reduced-motion:reduce){.jump,.spark,.sgrid i.new,.ovi.pop,.pop,.rain .coin{animation:none}}
+@media(max-width:400px){.kana span{width:50px;height:58px;font-size:32px}.bigb{font-size:18px}}
+/* まちへ もどる */
+#machiBtn{display:flex;align-items:center;gap:6px;min-height:46px;padding:4px 12px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:900 15px "Zen Maru Gothic",sans-serif;cursor:pointer;white-space:nowrap}#machiBtn[hidden]{display:none}
+/* よこ画面：左に おうち、右に ボタン。スマホの よこは おうちの中を 上下に なぞって見る */
+@media(orientation:landscape){
+.hd{padding:4px 12px}
+#app:has(>.scene){display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;max-width:none;padding:0 18px 0 0;align-items:start;align-content:start}
+#app>.scene{grid-row:1/9;margin:0;border:0;position:sticky;top:54px;height:calc(100vh - 54px);width:calc((100vh - 54px)*.594);overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#app>.scene>svg{width:100%}
+#app:has(>.scene) .scard,#app:has(>.scene) .purse{max-width:640px}
+#app:has(>.scene) .big3{max-width:640px}
+}
+@media(orientation:landscape) and (min-height:521px){#app>.scene~.big3{grid-template-columns:repeat(2,minmax(0,1fr))!important}#app>.scene~.big3 .bigb{font-size:22px!important}#app>.scene~.big3 .bigb svg{width:64px!important;height:64px!important}}
+@media(orientation:landscape) and (max-height:520px){
+#app>.scene{width:44vw}
+h2{margin:8px 0 6px;font-size:21px}
+#app:has(>.qprog){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;max-width:none;align-items:start}
+#app:has(>.qprog)>.qprog{grid-column:1/-1;margin:6px 0 4px}
+#app:has(>.qprog)>.qcard{grid-row:2/5;min-height:calc(100vh - 100px);padding:8px;border-radius:18px}
+#app:has(>.qprog)>.choices{margin-top:0;gap:8px}#app:has(>.qprog) .ch{min-height:72px}
+#app:has(>.qprog) .react{min-height:100px;margin-top:6px}#app:has(>.qprog) .react img{height:100px}#app:has(>.qprog) .react .bub{margin-bottom:36px;font-size:17px}
+.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{font-size:16px;padding:10px 6px}.tile .ex{font-size:18px;letter-spacing:0}
+.zukan{grid-template-columns:repeat(6,minmax(0,1fr))}.clerk img{height:130px}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <button class="hbtn" id="homeBtn" aria-label="おうちへ"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" fill="#fff"/></svg></button>
+  <h1>おひめさまの おうち</h1>
+  <button id="machiBtn" hidden><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 24V11l6-5 6 5v13zM14 24V8h10v16zM6 24v-6h4v6M18 13h2M18 18h2"/></svg>まちへ</button>
+  <div class="money"><span id="hdCoin"></span><span id="hdTotal">0</span><small>えん</small></div>
+</header>
+<main class="wrap" id="app"></main>
+<script>
+{
+const KEY='hime-gakushu-v2';
+const DENOM=[100,10];
+const CAP=150,DAYCAP=400; /* 1日に1しゅるいで もらえる上限 */
+const blank=()=>({coins:{100:0,10:0},owned:['f2'],wear:['f2'],day:'',earned:{},stamps:0,sday:0,food:0,cat:1});
+const STAMP_DAY=5;
+const NEKO=[[162, 130], [184, 148], [210, 156], [266, 180], [284, 192], [306, 193], [309, 198], [313, 206], [314, 208], [316, 214]];
+let S=blank();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.coins)S=Object.assign(blank(),s)}catch(e){}
+if(!S.owned.includes('f2'))S.owned.push('f2');if(!S.wear.some(w=>/^f\d+$/.test(w)))S.wear.push('f2');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const total=c=>DENOM.reduce((a,d)=>a+d*(c||S.coins)[d],0);
+const today=()=>new Date().toLocaleDateString('ja-JP');
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const app=document.getElementById('app');
+
+let jaVoice=null,voiceOK=false,voiceWarned=false;
+function loadVoices(){try{const v=speechSynthesis.getVoices();jaVoice=v.find(x=>/^ja/i.test(x.lang))||jaVoice}catch(e){}}
+try{if(window.speechSynthesis){loadVoices();speechSynthesis.addEventListener('voiceschanged',loadVoices)}}catch(e){}
+function noVoice(){if(voiceWarned||voiceOK)return;voiceWarned=true;const t=document.createElement('div');t.className='toast';t.style.background='#6f7262';
+  t.textContent='こえを よみこめませんでした。インターネットを たしかめて、もういちど ひらいてね';document.body.appendChild(t);setTimeout(()=>t.remove(),6000)}
+/* こえ：端末に日本語の読み上げがあればそれを使い、なければ voice.json の声をつないで鳴らす（Fireタブレットのブラウザ用）
+   voice.json は [[ことば, mp3のbase64],…]。もんだいや品物を足したら、その言葉の声も足す
+   声：HTS Voice "Mei" (c) 2009-2013 Nagoya Institute of Technology, CC BY 3.0／Open JTalk で作成 */
+let VO=null,voP=null,vAc=null,vNow=[],vTok=0,useClip=false;const vBuf={};
+const loadClips=()=>voP=voP||fetch('voice.json').then(r=>r.json()).then(a=>{VO=new Map(a)}).catch(()=>{voP=null});
+/* 声のファイルは 大きいので、もんだいを えらぶ がめんを ひらいてから よむ */
+function vCtx(){vAc=vAc||new(window.AudioContext||window.webkitAudioContext)();if(vAc.state!=='running')vAc.resume();return vAc}
+addEventListener('pointerdown',()=>{if(!jaVoice||useClip)try{vCtx()}catch(e){}});
+function vSplit(t){const out=[];let miss='';for(let i=0;i<t.length;){let n=Math.min(40,t.length-i);while(n&&!VO.has(t.slice(i,i+n)))n--;
+  if(n){out.push(t.slice(i,i+n));i+=n}else{if('、。'.includes(t[i]))out.push(0);else if(!' 　「」！？'.includes(t[i]))miss+=t[i];i++}}return{out,miss}}
+async function clip(t,user){
+  const me=++vTok;vNow.forEach(n=>{try{n.stop()}catch(e){}});vNow=[];
+  try{const ac=vCtx();await loadClips();if(!VO){if(user)noVoice();return}if(me!==vTok)return;
+    const bs=await Promise.all(vSplit(t).out.map(k=>k===0?0:vBuf[k]||(vBuf[k]=ac.decodeAudioData(Uint8Array.from(atob(VO.get(k)),c=>c.charCodeAt(0)).buffer))));
+    if(me!==vTok)return;let at=ac.currentTime+.04;
+    for(const b of bs){if(!b){at+=.12;continue}const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.start(at);at+=b.duration;vNow.push(n)}
+  }catch(e){if(user)noVoice()}
+}
+function speak(t,user){
+  t=String(t);const ss=window.speechSynthesis;
+  if(useClip||!jaVoice||!ss||!window.SpeechSynthesisUtterance){clip(t,user);return}
+  try{ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;u.voice=jaVoice;
+    let started=false;u.onstart=()=>{started=true;voiceOK=true};
+    setTimeout(()=>{try{ss.resume();ss.speak(u)}catch(e){}},80);
+    if(!voiceOK)setTimeout(()=>{if(!started&&!ss.speaking&&!voiceOK){useClip=true;clip(t,user)}},1800);
+  }catch(e){useClip=true;clip(t,user)}
+}
+window.himeTest={Q:()=>Q,speak,vSplit,loadClips,KINDS:()=>KINDS,ITEMS:()=>ITEMS,WORDS:()=>WORDS,playing:()=>vNow.length,load:()=>vNow.reduce((a,n)=>a+n.buffer.duration,0)};
+
+function coin(v,sz=40){
+  const c={100:['#e6e9ec','#868e96'],50:['#eef0f2','#8f979e'],10:['#d79a68','#874f28'],5:['#f2cf66','#9c7716'],1:['#fafbfc','#a3aab1']}[v];
+  const hole=v===50||v===5;
+  return `<svg class="coin" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-label="${v}えん"><circle cx="50" cy="50" r="46" fill="${c[0]}" stroke="${c[1]}" stroke-width="6"/>${hole?`<circle cx="50" cy="38" r="11" fill="var(--hole)" stroke="${c[1]}" stroke-width="4"/>`:''}<text x="50" y="${hole?82:64}" text-anchor="middle" font-size="${hole?24:(v>=100?32:38)}" font-weight="900" font-family="sans-serif" fill="${c[1]}">${v}</text></svg>`;
+}
+const speaker='<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const plus='<svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 6v28M6 20h28" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>';
+const apple='<svg width="44" height="44" viewBox="0 0 40 40"><path d="M20 12c-3-3-14-2-14 10 0 8 6 14 10 14 2 0 3-1 4-1s2 1 4 1c4 0 10-6 10-14 0-12-11-13-14-10z" fill="#e2504f"/><path d="M20 12c0-4 2-7 4-8" stroke="#7a4a22" stroke-width="2.5" fill="none"/><path d="M22 8c4-3 8-1 9 0-3 3-7 3-9 0z" fill="#6aa84f"/></svg>';
+
+/* ---- 売っているもの（絵はあとで差しかえ。pos=[x%,y%,はば%] 絵の上の位置） ---- */
+const ITEMS=[
+ {id:'k1x',kind:'ie',name:'ベッド',price:900,img:'img/kagu/1.png',at:[612,330,290,0],sz:[272,360]},
+ {id:'k2x',kind:'ie',name:'ドレッサー',price:700,img:'img/kagu/2.png',at:[815,330,185,0],sz:[271,360]},
+ {id:'k3x',kind:'ie',name:'クローゼット',price:800,img:'img/kagu/3.png',at:[1010,330,250,0],sz:[252,360]},
+ {id:'k4x',kind:'ie',name:'いす',price:500,img:'img/kagu/4.png',at:[562,352,118,1],sz:[306,360]},
+ {id:'k5x',kind:'ie',name:'ソファ',price:600,img:'img/kagu/5.png',at:[1010,352,92,1],sz:[360,265]},
+ {id:'k6x',kind:'ie',name:'だんろ',price:850,img:'img/kagu/6.png',at:[600,758,210,0],sz:[324,360]},
+ {id:'k7x',kind:'ie',name:'ハープ',price:950,img:'img/kagu/7.png',at:[905,758,250,0],sz:[185,360]},
+ {id:'k8x',kind:'ie',name:'ティーセット',price:650,img:'img/kagu/8.png',at:[1000,786,120,1],sz:[360,276]},
+ {id:'k9x',kind:'ie',name:'たんす',price:550,img:'img/kagu/9.png',at:[1030,758,150,0],sz:[342,360]},
+ {id:'k10x',kind:'ie',name:'ついたて',price:450,img:'img/kagu/10.png',at:[800,758,250,0],sz:[298,360]},
+ {id:'h1',kind:'kami',name:'きいろ',price:400,col:'#ffdd03',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#ffdd03" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#ffdd03" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h2',kind:'kami',name:'きみどり',price:400,col:'#72bf45',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#72bf45" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#72bf45" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h3',kind:'kami',name:'みどり',price:400,col:'#00a76d',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#00a76d" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#00a76d" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h4',kind:'kami',name:'みずいろ',price:400,col:'#5ab7d6',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#5ab7d6" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#5ab7d6" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h5',kind:'kami',name:'あお',price:400,col:'#0071bb',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#0071bb" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#0071bb" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h6',kind:'kami',name:'むらさき',price:400,col:'#424099',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#424099" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#424099" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h7',kind:'kami',name:'ももいろ',price:400,col:'#f174ac',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#f174ac" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#f174ac" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h8',kind:'kami',name:'あか',price:400,col:'#ee1c25',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#ee1c25" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#ee1c25" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h9',kind:'kami',name:'だいだいいろ',price:400,col:'#f58323',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#f58323" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#f58323" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h10',kind:'kami',name:'うすだいだい',price:400,col:'#fabb87',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#fabb87" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#fabb87" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h11',kind:'kami',name:'ちゃいろ',price:400,col:'#854236',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#854236" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#854236" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'h12',kind:'kami',name:'くろ',price:400,col:'#131b22',svg:'<svg viewBox="0 0 60 60"><path d="M30 5C15 5 9 16 9 30v24h42V30C51 16 45 5 30 5z" fill="#131b22" stroke="#4a3424" stroke-width="2"/><ellipse cx="30" cy="33" rx="14" ry="15" fill="#fde0cc" stroke="#4a3424" stroke-width="2"/><path d="M15 28c2-12 10-17 15-17s14 4 15 17c-6-2-11-6-13-11-3 6-10 10-17 11z" fill="#131b22" stroke="#4a3424" stroke-width="2" stroke-linejoin="round"/><circle cx="24.5" cy="35" r="2" fill="#4a3424"/><circle cx="35.5" cy="35" r="2" fill="#4a3424"/><path d="M27 41q3 2.5 6 0" stroke="#4a3424" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'},
+ {id:'k5',kind:'kutsu',name:'スリッパ',price:120,img:'img/kutsu/5.png',g:[84,34]},
+ {id:'k4',kind:'kutsu',name:'サンダル',price:140,img:'img/kutsu/4.png',g:[84,39]},
+ {id:'k2',kind:'kutsu',name:'スニーカー',price:150,img:'img/kutsu/2.png',g:[84,37]},
+ {id:'k3',kind:'kutsu',name:'うんどうぐつ',price:160,img:'img/kutsu/3.png',g:[84,36]},
+ {id:'k1',kind:'kutsu',name:'ローファー',price:170,img:'img/kutsu/1.png',g:[84,37]},
+ {id:'k6',kind:'kutsu',name:'ブーツ',price:180,img:'img/kutsu/6.png',g:[84,45]},
+ {id:'k7',kind:'kutsu',name:'ショートブーツ',price:190,img:'img/kutsu/7.png',g:[84,51]},
+ {id:'k8',kind:'kutsu',name:'ゆきぐつ',price:230,img:'img/kutsu/8.png',g:[84,57]},
+ {id:'k10',kind:'kutsu',name:'くろい くつ',price:250,img:'img/kutsu/10.png',g:[84,45]},
+ {id:'f5',kind:'fuku',name:'パジャマ',price:300,img:'img/fuku/5.png',chara:'img/chara/5.png',foot:807},
+ {id:'k9',kind:'kutsu',name:'おひめさまブーツ',price:300,img:'img/kutsu/9.png',g:[84,92]},
+ {id:'f2',kind:'fuku',name:'ピンクの ふく',price:350,img:'img/fuku/2.png',chara:'img/chara/2.png',foot:807},
+ {id:'f3',kind:'fuku',name:'たいそうふく',price:380,img:'img/fuku/3.png',chara:'img/chara/3.png',foot:807},
+ {id:'f6',kind:'fuku',name:'オーバーオール',price:420,img:'img/fuku/6.png',chara:'img/chara/6.png',foot:780},
+ {id:'f4',kind:'fuku',name:'なつの ワンピース',price:450,img:'img/fuku/4.png',chara:'img/chara/4.png',foot:807},
+ {id:'f7',kind:'fuku',name:'カーディガン',price:500,img:'img/fuku/7.png',chara:'img/chara/7.png',foot:780},
+ {id:'f1',kind:'fuku',name:'せいふく',price:550,img:'img/fuku/1.png',chara:'img/chara/1.png',foot:807},
+ {id:'f8',kind:'fuku',name:'コート',price:600,img:'img/fuku/8.png',chara:'img/chara/8.png',foot:795},
+ {id:'f10',kind:'fuku',name:'くろい ドレス',price:750,img:'img/fuku/10.png',chara:'img/chara/10.png',foot:787},
+ {id:'f9',kind:'fuku',name:'おひめさまドレス',price:900,img:'img/fuku/9.png',chara:'img/chara/9.png',foot:780},
+ {id:'flower',kind:'ie',name:'おはな',price:120,pos:[588,505,56],svg:'<svg viewBox="0 0 50 60"><path d="M16 34h18l-3 24H19z" fill="#7fb2d6" stroke="#3f7299" stroke-width="2.5"/><path d="M25 34V16M25 30 14 18M25 30l11-12" stroke="#5c9a4c" stroke-width="3"/><g stroke="#b54668" stroke-width="2"><circle cx="25" cy="12" r="7" fill="#f07ca0"/><circle cx="12" cy="16" r="6" fill="#f5c84b"/><circle cx="38" cy="16" r="6" fill="#fff"/></g></svg>'},
+ {id:'cushion',kind:'ie',name:'クッション',price:180,pos:[652,772,80],svg:'<svg viewBox="0 0 60 44"><path d="M6 8c16 4 32 4 48 0-3 10-3 18 0 28-16-4-32-4-48 0 3-10 3-18 0-28z" fill="#f4a6bf" stroke="#c94f70" stroke-width="3"/><circle cx="30" cy="22" r="4" fill="#c94f70"/></svg>'},
+ {id:'bear',kind:'ie',name:'ぬいぐるみ',price:250,pos:[652,740,78],svg:'<svg viewBox="0 0 60 64"><g fill="#c48b57" stroke="#7a4a22" stroke-width="2.5"><circle cx="14" cy="12" r="8"/><circle cx="46" cy="12" r="8"/><ellipse cx="30" cy="48" rx="18" ry="15"/><circle cx="30" cy="24" r="17"/></g><circle cx="23" cy="22" r="2.5"/><circle cx="37" cy="22" r="2.5"/><ellipse cx="30" cy="30" rx="6" ry="4.5" fill="#ecd2b2"/><path d="M40 40l6 4-6 4" fill="#f07ca0"/></svg>'},
+ {id:'pic',kind:'ie',name:'かべの え',price:340,pos:[1030,500,96],svg:'<svg viewBox="0 0 60 50"><rect x="3" y="3" width="54" height="44" rx="3" fill="#f5c84b" stroke="#a7791a" stroke-width="3"/><rect x="10" y="10" width="40" height="30" fill="#bfe3f5"/><path d="M10 40 24 22l10 12 6-6 10 12z" fill="#6aa84f"/><circle cx="42" cy="17" r="4" fill="#f07ca0"/></svg>'},
+ {id:'lamp',kind:'ie',name:'シャンデリア',price:700,pos:[960,392,100],svg:'<svg viewBox="0 0 80 60"><path d="M40 0v14" stroke="#a7791a" stroke-width="3"/><path d="M8 28c8 12 56 12 64 0M40 14 12 28M40 14l28 14M40 14v22" stroke="#a7791a" stroke-width="3" fill="none"/><g fill="#fff6c2" stroke="#c9a53a" stroke-width="2"><path d="M8 30l-4 10h8zM72 30l-4 10h8zM40 38l-4 10h8zM24 36l-4 10h8zM56 36l-4 10h8z"/></g></svg>'}
+];
+const byId=id=>ITEMS.find(i=>i.id===id);
+const pic=(it,sz=72)=>it.img?`<img src="${it.img}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain">`:it.svg.replace('<svg',`<svg width="${sz}" height="${sz}"`);
+const HOUSE=`<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f0"/><stop offset="1" stop-color="#eef6ee"/></linearGradient>
+<pattern id="hslat" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#a97c55"/><path d="M1 0v44" stroke="#84593a" stroke-width="3"/></pattern>
+<pattern id="hplank" width="140" height="34" patternUnits="userSpaceOnUse"><rect width="140" height="34" fill="#c0915f"/><path d="M0 17h140M50 0v17M110 17v17" stroke="#93673f" stroke-width="2.5"/></pattern>
+<pattern id="hwall2" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#f7e7ea"/><path d="M18 0v36" stroke="#f0d6dc" stroke-width="6"/></pattern></defs>
+<rect x="420" y="-360" width="760" height="1280" fill="url(#hsky)"/>
+<g fill="#fff" opacity=".85"><ellipse cx="500" cy="-250" rx="60" ry="18"/><ellipse cx="540" cy="-262" rx="40" ry="22"/><ellipse cx="1100" cy="-200" rx="64" ry="18"/><ellipse cx="1136" cy="-214" rx="38" ry="20"/></g>
+<path d="M420 720Q560 660 700 700T1000 690T1180 700V920H420z" fill="#cde0bb"/>
+<rect x="420" y="800" width="760" height="120" fill="#a9c98a"/>
+<path d="M560 920Q640 860 720 830" fill="none" stroke="#d9c7a0" stroke-width="26" stroke-linecap="round"/>
+<path d="M482 -80 800 -294l318 214z" fill="url(#hslat)"/>
+<circle cx="800" cy="-168" r="38" fill="#cfe8f3" stroke="#6e4630" stroke-width="11"/><path d="M800 -206v76M762 -168h76" stroke="#6e4630" stroke-width="6"/>
+<path d="M436 -74 800 -326l364 252-32 14L800 -292 468 -60z" fill="#7b4c2f"/><path d="M436 -74 800 -326l364 252" fill="none" stroke="#5a3520" stroke-width="6" stroke-linejoin="round"/>
+<rect x="458" y="-86" width="684" height="26" rx="3" fill="#8b5a36"/>
+<rect x="498" y="-60" width="604" height="390" fill="url(#hwall2)"/>
+<rect x="498" y="-60" width="604" height="16" fill="#000" opacity=".06"/>
+<rect x="498" y="252" width="604" height="78" fill="#ecd3d8"/><rect x="498" y="248" width="604" height="7" fill="#c9a0a8"/>
+<rect x="760" y="-30" width="110" height="96" rx="4" fill="#cfe8f3" stroke="#7b4c2f" stroke-width="8"/><path d="M815 -30v96M760 18h110" stroke="#7b4c2f" stroke-width="5"/>
+<rect x="452" y="326" width="696" height="32" fill="url(#hplank)" stroke="#7b4c2f" stroke-width="4"/>
+<rect x="498" y="358" width="604" height="402" fill="#f4e8d2"/>
+<rect x="498" y="358" width="604" height="18" fill="#000" opacity=".06"/>
+<rect x="498" y="650" width="604" height="110" fill="#e9d6b4"/><rect x="498" y="646" width="604" height="8" fill="#b88d5f"/>
+<rect x="528" y="420" width="120" height="120" rx="4" fill="#cfe8f3" stroke="#7b4c2f" stroke-width="9"/><path d="M588 420v120M528 480h120" stroke="#7b4c2f" stroke-width="5"/><rect x="518" y="538" width="140" height="11" rx="3" fill="#8b5a36"/>
+<rect x="470" y="-76" width="30" height="854" fill="#7b4c2f"/><rect x="1100" y="-76" width="30" height="854" fill="#7b4c2f"/>
+<rect x="452" y="758" width="696" height="34" fill="url(#hplank)" stroke="#7b4c2f" stroke-width="4"/>
+<rect x="508" y="752" width="110" height="10" rx="4" fill="#8fa27a"/><rect x="514" y="754" width="98" height="3" fill="#b5c69f"/>
+<rect x="470" y="792" width="660" height="24" fill="#a6a397"/><path d="M470 804h660" stroke="#8c897d" stroke-width="2"/>`;
+
+
+function header(){document.getElementById('hdTotal').textContent=total();document.getElementById('hdCoin').innerHTML=coin(100,30)}
+
+/* ---- ホーム ---- */
+let popId='';
+const paw=(c='#e9708f')=>`<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="18" fill="${c}"/><g fill="#fff"><ellipse cx="20" cy="25" rx="7" ry="6"/><circle cx="11.5" cy="17" r="3.2"/><circle cx="17" cy="12" r="3.2"/><circle cx="23" cy="12" r="3.2"/><circle cx="28.5" cy="17" r="3.2"/></g></svg>`;
+const fish='<svg viewBox="0 0 48 28" width="40" height="24"><path d="M4 14C12 3 28 3 36 14 28 25 12 25 4 14z" fill="#7cb8d8" stroke="#3f7299" stroke-width="2.5"/><path d="M36 14l10-8v16z" fill="#7cb8d8" stroke="#3f7299" stroke-width="2.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="2" fill="#1d3a4f"/></svg>';
+function stampCard(){
+  const full=S.stamps>=10;
+  return`<div class="scard"><div class="shead"><b>スタンプカード</b><span class="note">5もん やると 1こ（1にち ${STAMP_DAY}こ まで）</span></div>
+  <div class="sgrid">${Array.from({length:10},(_,i)=>`<i class="${i<S.stamps?'on':''}">${i<S.stamps?paw():i+1}</i>`).join('')}</div>
+  ${full?'<button class="primary" id="trade" style="margin-top:10px">カードを えさと こうかん</button>':''}
+  <div class="frow"><span class="cc">${fish}×${S.food}</span><span class="note">ねこ ${S.cat}/10</span><button class="small" id="feed" ${S.food?'':'disabled'}>ねこに えさを あげる</button></div></div>`;
+}
+function home(){
+  const place=it=>{if(it.img){const[cx,bot,h]=it.at,w=h*it.sz[0]/it.sz[1];return`<image class="ovi ${it.id===popId?'pop':''}" href="${it.img}" x="${(cx-w/2).toFixed(1)}" y="${bot-h}" width="${w.toFixed(1)}" height="${h}"/>`}
+    const[cx,cy,w]=it.pos;const vb=it.svg.match(/viewBox="0 0 (\d+) (\d+)"/);const h=w*vb[2]/vb[1];
+    return`<g class="ovi ${it.id===popId?'pop':''}">${it.svg.replace('<svg',`<svg x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}"`)}</g>`};
+  const worn=S.wear.map(byId).filter(Boolean);
+  const ie=worn.filter(i=>i.kind==='ie'),rk=i=>i.img?(i.at[3]?2:0):1;
+  const room=ie.slice().sort((a,b)=>rk(a)-rk(b)).map(place).join('');
+  const fuku=worn.find(i=>i.kind==='fuku')||byId('f2'),kutsu=worn.find(i=>i.kind==='kutsu');
+  const SC=400/795,CW=503*SC,CH=811*SC;
+  const kami=worn.find(i=>i.kind==='kami');
+  const nk=NEKO[S.cat-1],NW=nk[0]*.47,NH=nk[1]*.47;
+  const cat=`<image id="catImg" class="${popId==='cat'?'ovi pop':''}" href="img/neko/${S.cat}.png" x="${(1015-NW/2).toFixed(1)}" y="${(774-NH).toFixed(1)}" width="${NW.toFixed(1)}" height="${NH.toFixed(1)}" style="cursor:pointer"/>`;
+  const girl=`<image id="girlImg" class="girlpic" href="${fuku.chara}" x="${(800-CW/2).toFixed(1)}" y="${(772-fuku.foot*SC).toFixed(1)}" width="${CW.toFixed(1)}" height="${CH.toFixed(1)}"/>`;
+  const shoes=kutsu?`<image class="ovi ${kutsu.id===popId?'pop':''}" href="${kutsu.img}" x="${563-kutsu.g[0]/2}" y="${760-kutsu.g[1]}" width="${kutsu.g[0]}" height="${kutsu.g[1]}"/>`:'';
+  popId='';
+  app.innerHTML=`<div class="scene"><svg viewBox="420 -360 760 1280" role="img" aria-label="おひめさまの おうち">${HOUSE}${room}
+   ${shoes}${girl}${cat}</svg></div>
+  <div class="big3">
+   <button class="bigb" data-go="quiz"><svg viewBox="0 0 54 54"><rect x="8" y="6" width="38" height="44" rx="6" fill="#fffaf2" stroke="#c94f70" stroke-width="3"/><path d="M16 20h22M16 30h22M16 40h12" stroke="#e9708f" stroke-width="4" stroke-linecap="round"/></svg>もんだい</button>
+   <button class="bigb" data-go="shop"><svg viewBox="0 0 54 54"><path d="M6 20 10 8h34l4 12z" fill="#e9708f"/><path d="M6 20h42c0 5-4 7-7 7s-7-2-7-7c0 5-4 7-7 7s-7-2-7-7c0 5-4 7-7 7s-7-2-7-7z" fill="#f4a6bf"/><rect x="10" y="27" width="34" height="21" fill="#fffaf2" stroke="#c94f70" stroke-width="3"/><rect x="22" y="34" width="10" height="14" fill="#c48b57"/></svg>おみせ</button>
+   <button class="bigb" data-go="asobi"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="21" fill="#9be07c" stroke="#4f9a62" stroke-width="3"/><path d="M14 22c6 4 20 4 26 0M27 6c-6 8-6 34 0 42M10 33c8-3 26-3 34 0" stroke="#fff" stroke-width="3" fill="none"/></svg>あそぶ</button>
+   <button class="bigb" data-go="items"><svg viewBox="0 0 54 54"><path d="M8 18h38l-4 30H12z" fill="#f5c84b" stroke="#a7791a" stroke-width="3"/><path d="M18 18c0-12 18-12 18 0" stroke="#a7791a" stroke-width="3" fill="none"/></svg>もちもの</button>
+  </div>
+  ${stampCard()}
+  <div class="purse"><b>さいふの なか</b>${DENOM.map(d=>`<span class="cc">${coin(d,34)}×${S.coins[d]}</span>`).join('')}
+  ${S.coins[10]>=10?`<button class="small" id="xchg" style="width:100%;margin-top:6px">10えんだま 10まい → 100えんだま 1まいに りょうがえ</button>`:''}</div>`;
+}
+
+/* ---- もんだい ---- */
+const ROWS=[['あ','い','う','え','お'],['か','き','く','け','こ'],['さ','し','す','せ','そ'],['た','ち','つ','て','と'],['な','に','ぬ','ね','の'],['は','ひ','ふ','へ','ほ'],['ま','み','む','め','も'],['や','ゆ','よ'],['ら','り','る','れ','ろ'],['わ','を','ん']];
+
+const WORDS=["あき", "あさがお", "あし", "あたま", "あひる", "あみ", "あめ", "あり", "あんぱん", "いえ", "いか", "いけ", "いす", "いちご", "いと", "いぬ", "いも", "いるか", "うきわ", "うさぎ", "うし", "うちわ", "うどん", "うま", "うみ", "えき", "えだ", "えび", "えほん", "えんぴつ", "おけ", "おしろ", "おに", "おにぎり", "おばけ", "おもち", "おりがみ", "かい", "かえる", "かき", "かぎ", "かさ", "かに", "かばん", "かめ", "からす", "きく", "きって", "きつね", "きのこ", "きもの", "きりん", "きんぎょ", "くし", "くじら", "くつ", "くつした", "くま", "くも", "くり", "くるま", "けいと", "けしごむ", "けむし", "けんだま", "こあら", "こい", "こおり", "こたつ", "こっぷ", "こども", "こま", "ごはん", "ごま", "ごりら", "さい", "さかな", "さくら", "さつまいも", "さら", "さる", "しお", "しか", "しっぽ", "しまうま", "しろ", "しんかんせん", "すいか", "すいとう", "すし", "すず", "すずめ", "すな", "せっけん", "せなか", "せみ", "せんべい", "そうじき", "そば", "そら", "そり", "ぞう", "たいこ", "たいやき", "たき", "たけ", "たこ", "たぬき", "たまご", "だんご", "ちから", "ちくわ", "ちず", "ちょう", "つき", "つくえ", "つの", "つみき", "つめ", "つる", "てがみ", "てつぼう", "てぶくろ", "てれび", "てんとうむし", "とうもろこし", "とけい", "とまと", "とら", "とり", "とんぼ", "なし", "なす", "なつ", "なべ", "なみ", "なわとび", "にく", "にじ", "にわとり", "にんぎょう", "にんじん", "ぬいぐるみ", "ぬの", "ぬりえ", "ねぎ", "ねこ", "ねじ", "ねずみ", "のこぎり", "のはら", "のり", "はくさい", "はこ", "はさみ", "はし", "はち", "はっぱ", "はと", "はな", "はぶらし", "ばす", "ばった", "ばなな", "ぱん", "ぱんだ", "ひげ", "ひこうき", "ひつじ", "ひまわり", "ひよこ", "ぴあの", "ふうせん", "ふえ", "ふく", "ふくろう", "ふとん", "ふね", "ぶた", "ぶどう", "へそ", "へび", "へや", "ほうき", "ほし", "ほたる", "ほね", "ほん", "ぼうし", "まくら", "まつ", "まど", "まめ", "まり", "みかん", "みず", "みち", "みのむし", "みみ", "むぎ", "むし", "むね", "めがね", "めだか", "めだま", "めろん", "もぐら", "もち", "もみじ", "もも", "やかん", "やぎ", "やさい", "やね", "やま", "ゆかた", "ゆき", "ゆび", "ゆめ", "ようふく", "よる", "らいおん", "らくだ", "らっぱ", "りす", "りぼん", "りんご", "るす", "るすばん", "るーれっと", "れいぞうこ", "れたす", "れもん", "ろうそく", "ろけっと", "ろば", "わごむ", "わたあめ", "わなげ", "わに"];
+const minus='<svg width="36" height="36" viewBox="0 0 40 40"><path d="M6 20h28" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>';
+function clockSvg(h,hf){
+  const ha=((h%12)+hf*.5)*30*Math.PI/180,ma=hf?Math.PI:0,nums=Array.from({length:12},(_,i)=>{const a=(i+1)*30*Math.PI/180;return`<text x="${100+72*Math.sin(a)}" y="${100-72*Math.cos(a)+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#4a3424">${i+1}</text>`}).join('');
+  return`<svg width="180" height="180" viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#c94f70" stroke-width="8"/>${nums}
+  <line x1="100" y1="100" x2="${100+46*Math.sin(ha)}" y2="${100-46*Math.cos(ha)}" stroke="#4a3424" stroke-width="9" stroke-linecap="round"/>
+  <line x1="100" y1="100" x2="${100+70*Math.sin(ma)}" y2="${100-70*Math.cos(ma)}" stroke="#e9708f" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#4a3424"/></svg>`}
+function shapeSvg(n,c){const st=`fill="${c}" stroke="#4a3424" stroke-width="3"`;
+  const d={まる:`<circle cx="30" cy="30" r="24" ${st}/>`,さんかく:`<path d="M30 6 55 52H5z" ${st} stroke-linejoin="round"/>`,しかく:`<rect x="8" y="8" width="44" height="44" ${st}/>`,ほし:`<path d="M30 4l7 17 18 1-14 12 5 18-16-10-16 10 5-18L5 22l18-1z" ${st} stroke-linejoin="round"/>`}[n];
+  return`<svg width="60" height="60" viewBox="0 0 60 60">${d}</svg>`}
+
+const ETO=['ねずみ','うし','とら','うさぎ','たつ','へび','うま','ひつじ','さる','とり','いぬ','いのしし'];
+const etoImg=(i,sz=64)=>`<img src="img/eto/${i+1}.png" alt="${ETO[i]}" style="width:${sz}px;height:${sz}px;object-fit:contain;display:block;margin:auto">`;
+const thisEto=()=>((new Date().getFullYear()-2020)%12+12)%12;
+const KINDS={
+ kana:{grp:'もじ',name:'ひらがな',ex:'あい？えお',sub:'ぬけている もじ',make(){
+   const r=ROWS[rnd(ROWS.length)],k=rnd(r.length),ans=r[k];
+   const pool=ROWS.filter(x=>x!==r).flat();const ds=new Set();
+   ROWS.forEach(x=>{if(x!==r&&x.length===5&&r.length===5&&Math.random()<.5)ds.add(x[k])});
+   const d=shuffle([...ds]).slice(0,2);while(d.length<2){const c=pool[rnd(pool.length)];if(!d.includes(c))d.push(c)}
+   return{html:`<div class="kana">${r.map((c,i)=>i===k?'<span class="q">?</span>':`<span>${c}</span>`).join('')}</div>`,
+     say:r.map((c,i)=>i===k?'なに':c).join('、')+'。ぬけている もじは どれかな',ans,opts:shuffle([ans,...d]),sayOpt:true}}},
+ count:{grp:'かず',name:'かぞえる',ex:'1・2・3',sub:'りんごは いくつ',make(){
+   const n=1+rnd(10);return{html:`<div class="apples">${apple.repeat(n)}</div>`,say:'りんごは いくつ あるかな',ans:n,opts:near(n,1,10)}}},
+ add:{grp:'かず',name:'たしざん',ex:'2＋3',sub:'あわせて いくつ',make(){
+   const a=1+rnd(9),b=1+rnd(10-a);const dots=n=>`<div class="dots5">${'<i></i>'.repeat(n)}</div>`;
+   return{html:`<div class="sum"><div class="num"><b>${a}</b>${dots(a)}</div>${plus}<div class="num"><b>${b}</b>${dots(b)}</div></div>`,say:`${a} たす ${b} は いくつ`,ans:a+b,opts:near(a+b,2,10)}}},
+ money:{grp:'かず',name:'おかね',ex:'10・20・30',sub:'ぜんぶで なんえん',make(){
+   const t=1+rnd(9);const list=Array(t).fill(10);
+   const ans=t*10;const d=new Set([t,ans+10,ans>10?ans-10:ans+20]);
+   return{html:`<div class="coins">${list.map(v=>coin(v,52)).join('')}</div>`,say:'おかねは ぜんぶで なんえん かな',ans,opts:shuffle([ans,...shuffle([...d]).slice(0,2)]),unit:'えん'}}},
+ oto:{grp:'もじ',name:'はじめの おと',ex:'り…んご',sub:'さいしょの もじ',make(){
+   const w=WORDS[rnd(WORDS.length)],ans=w[0],pool=[...new Set(WORDS.map(x=>x[0]))].filter(c=>c!==ans);
+   const d=shuffle(pool).slice(0,2);
+   return{html:`<div class="bigsay"><svg width="64" height="64" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#9a9c88"/><path d="M15 8a5 5 0 0 1 0 8M17.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#9a9c88" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div class="kana"><span class="q">?</span>${'<span class="dim">・</span>'.repeat(Math.min(w.length-1,4))}</div></div>`,
+     say:`「${w}」。さいしょの もじは どれかな`,ans,opts:shuffle([ans,...d]),listen:true,sayOpt:true,after:w}}},
+ seq:{grp:'かず',name:'かずの ならび',ex:'1 2 ? 4',sub:'ぬけている かず',make(){
+   const st=1+rnd(16),k=rnd(5),ans=st+k,arr=[0,1,2,3,4].map(i=>st+i);
+   return{html:`<div class="kana num2">${arr.map((n,i)=>i===k?'<span class="q">?</span>':`<span>${n}</span>`).join('')}</div>`,
+     say:arr.map((n,i)=>i===k?'なに':n).join('、')+'。ぬけている かずは どれかな',ans,opts:near(ans,1,20)}}},
+ split:{grp:'かず',name:'いくつと いくつ',ex:'5は 2と ?',sub:'あと いくつ',make(){
+   const n=5+rnd(6),a=1+rnd(n-1),ans=n-a;
+   return{html:`<div class="splitq"><div class="dotsrow">${Array.from({length:n},(_,i)=>`<i class="${i<a?'on':''}"></i>`).join('')}</div><div class="sumtxt">${n} は ${a} と <b class="qm">?</b></div></div>`,
+     say:`${n}は ${a}と いくつ`,ans,opts:near(ans,1,n-1)}}},
+ sub:{grp:'かず',name:'ひきざん',ex:'5－2',sub:'のこりは いくつ',make(){
+   const a=2+rnd(9),b=1+rnd(a-1),ans=a-b;
+   return{html:`<div class="sum"><b class="bn">${a}</b>${minus}<b class="bn">${b}</b></div><div class="dotsrow">${Array.from({length:a},(_,i)=>`<i class="on ${i>=a-b?'gone':''}"></i>`).join('')}</div>`,
+     say:`${a} ひく ${b} は いくつ`,ans,opts:near(ans,0,9)}}},
+ clock:{grp:'ちえ',name:'とけい',ex:'3じ',sub:'なんじ かな',make(){
+   const h=1+rnd(12),hf=rnd(2),lab=(x,y)=>`${x}じ${y?'はん':''}`,ans=lab(h,hf),o=new Set([ans,lab(h,1-hf)]);
+   while(o.size<3){const x=((h+(rnd(2)?1:-1)*(1+rnd(2))+11)%12)+1;o.add(lab(x,rnd(2)))}
+   return{html:clockSvg(h,hf),say:'なんじ かな',ans,opts:shuffle([...o]),small:true}}},
+ shape:{grp:'ちえ',name:'かたち',ex:'まる しかく',sub:'どれかな',make(){
+   const names=['まる','さんかく','しかく','ほし'],ans=names[rnd(4)],o=shuffle([ans,...shuffle(names.filter(x=>x!==ans)).slice(0,2)]),col=['#e9708f','#7cc8f0','#f5c84b','#9be07c'];
+   const lab={};o.forEach((x,i)=>lab[x]=shapeSvg(x,col[(i+rnd(4))%4]));
+   return{html:`<div class="sumtxt"><b class="qm">${ans}</b> は どれ？</div>`,say:`${ans}は どれかな`,ans,opts:o,lab}}},
+
+ eto:{grp:'ちえ',name:'じゅうにし',ex:'ね うし とら',sub:'どうぶつの じゅんばん',make(){
+   const t=rnd(10),i=rnd(12),pick3=(ans)=>{const o=new Set([ans]);while(o.size<3)o.add(rnd(12));return shuffle([...o])};
+   const lab={};ETO.forEach((_,k)=>lab[k]=etoImg(k,60)+`<small style="display:block;font-size:13px">${ETO[k]}</small>`);
+   if(t<3){const o=new Set([ETO[i]]);while(o.size<3)o.add(ETO[rnd(12)]);
+     return{html:etoImg(i,120),say:'この どうぶつは なにかな',ans:ETO[i],opts:shuffle([...o]),small:true,sayOpt:true}}
+   if(t<5){const a=(i+1)%12;return{html:`<div class="sum">${etoImg(i,96)}<span class="sumtxt">の つぎは？</span></div>`,say:`${ETO[i]}の つぎは だれかな`,ans:a,opts:pick3(a),lab,eto:true}}
+   if(t<7){const a=(i+11)%12;return{html:`<div class="sum">${etoImg(i,96)}<span class="sumtxt">の まえは？</span></div>`,say:`${ETO[i]}の まえは だれかな`,ans:a,opts:pick3(a),lab,eto:true}}
+   if(t<9){const k=rnd(4),row=[0,1,2,3].map(j=>(i+j)%12),a=row[k];
+     return{html:`<div class="etorow">${row.map((x,j)=>j===k?'<span class="q">?</span>':`<span>${etoImg(x,56)}</span>`).join('')}</div>`,say:'はいる どうぶつは だれかな',ans:a,opts:pick3(a),lab,eto:true}}
+   const a=thisEto();return{html:`<div class="sumtxt">${new Date().getFullYear()}ねんの<br>どうぶつは？</div>`,say:'ことしの どうぶつは だれかな',ans:a,opts:pick3(a),lab,eto:true}}},
+ more:{grp:'ちえ',name:'どっちが おおい',ex:'3と 5',sub:'くらべよう',make(){
+   let a=1+rnd(9),b=1+rnd(9);while(a===b)b=1+rnd(9);const few=rnd(3)===0,ans=(few?a<b:a>b)?'L':'R';
+   const grp=n=>`<div class="mini">${apple.replace('width="44" height="44"','width="26" height="26"').repeat(n)}</div>`;
+   return{html:`<div class="sumtxt"><b class="qm">${few?'すくない':'おおい'}</b> のは どっち？</div>`,say:`${few?'すくない':'おおい'}のは どっちかな`,ans,opts:['L','R'],lab:{L:grp(a),R:grp(b)},two:true}}}
+};
+function near(n,lo,hi){const s=new Set([n]);while(s.size<3){const v=n+(rnd(2)?1:-1)*(1+rnd(2));if(v>=lo&&v<=hi)s.add(v)}return shuffle([...s])}
+
+function quizMenu(){
+  if(!jaVoice)loadClips();
+  resetDay();
+  const tot=Object.values(S.earned).reduce((a,b)=>a+b,0);
+  app.innerHTML=`<p class="note" style="margin:14px 0 0">きょう もらった おかね ${tot}えん（1つの もんだいで ${CAP}えん まで）</p>${['もじ','かず','ちえ'].map(g=>`<h2>${g}</h2><div class="tiles">${Object.entries(KINDS).filter(([k,q])=>q.grp===g).map(([k,q])=>`<button class="tile" data-play="${k}"><span class="ex">${q.ex}</span>${q.name}<small>${q.sub}</small><small>きょう ${S.earned[k]||0} / ${CAP}えん</small></button>`).join('')}</div>`).join('')}
+  <p class="note">5もん で 1かい。さいしょに あてると 1もん 10えん。<br>ぜんもん せいかいで ボーナス 10えん。</p>`;
+}
+function resetDay(){if(S.day!==today()){S.day=today();S.earned={};S.sday=0;save()}}
+
+let Q=null;
+function startQuiz(kind){Q={kind,i:0,good:0,miss:false,cur:null,combo:0};nextQ()}
+function curChara(){const f=S.wear.map(byId).find(i=>i&&i.kind==='fuku')||byId('f2');return f.chara}
+const ASK={kana:'ぬけている もじは どれ？',count:'りんごは いくつ？',add:'あわせて いくつ？',money:'ぜんぶで なんえん？',oto:'きこえた ことばの さいしょの もじは どれ？',seq:'ぬけている かずは どれ？',split:'あと いくつ？',sub:'のこりは いくつ？',clock:'なんじ かな？'};
+const askOf=c=>{const t=ASK[Q.kind]||(c.html.includes('sumtxt')?'':c.html.includes('etorow')?'はいる どうぶつは だれ？':'この どうぶつは なに？');return t?`<p class="qask">${t}</p>`:''};
+function nextQ(){
+  if(Q.i>=5)return finish();
+  Q.cur=KINDS[Q.kind].make();Q.miss=false;const c=Q.cur;
+  app.innerHTML=`<div class="qprog">${[0,1,2,3,4].map(i=>`<i class="${i<Q.i?'on':''}"></i>`).join('')}</div>
+  <div class="qcard">${c.html}${askOf(c)}${c.listen?`<button class="say" id="sayBtn">${speaker}もういちど きく</button>`:""}</div>
+  <div class="choices${c.two?' two':''}">${c.opts.map(o=>`<button class="ch${c.small?' sm':''}" data-a="${o}">${c.lab?c.lab[o]:o}${c.unit?'<small style="font-size:16px">'+c.unit+'</small>':''}</button>`).join('')}</div><div class="react" id="react"><div class="bub" id="fb">がんばって！</div><img class="girlpic" id="qgirl" src="${curChara()}" alt=""></div>`;
+  if(c.listen)speak(c.say);dyeHair();
+}
+function celebrate(cm){
+  const g=document.getElementById('qgirl'),box=document.getElementById('react');if(!g||!box)return;
+  g.classList.remove('jump');void g.offsetWidth;g.classList.add('jump');
+  const n=cm>=5?22:cm>=3?14:7,cols=['#f5c84b','#e9708f','#7cc8f0','#9be07c','#c9a0f0'];
+  for(let i=0;i<n;i++){const sp=document.createElement('div');sp.className='spark';const a=Math.random()*6.28,d=60+Math.random()*(cm>=3?120:70);
+    sp.style.cssText=`left:${50+Math.random()*10-5}%;top:40%;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-30}px;animation-delay:${Math.random()*.15}s`;
+    sp.innerHTML=`<svg width="${14+rnd(12)}" height="${14+rnd(12)}" viewBox="0 0 20 20"><path d="M10 0l2.6 7.4L20 10l-7.4 2.6L10 20l-2.6-7.4L0 10l7.4-2.6z" fill="${cols[rnd(5)]}"/></svg>`;box.appendChild(sp);setTimeout(()=>sp.remove(),1300)}
+  if(cm>=2){const t=document.createElement('div');t.className='combo';t.textContent=`れんぞく ${cm}かい！`;box.appendChild(t);setTimeout(()=>t.remove(),1000)}
+}
+function answer(btn){
+  const c=Q.cur,v=btn.dataset.a,fb=document.getElementById('fb');
+  if(c.listen)speak(v);
+  if(String(c.ans)===v){
+    if(!Q.miss){Q.good++;Q.combo=(Q.combo||0)+1}else Q.combo=0;
+    const cm=Q.combo,word=cm>=5?'パーフェクト！':cm>=3?'すごい！':['せいかい！','やったね！','いいね！'][rnd(3)];
+    btn.classList.add('good');fb.className='bub good';fb.textContent=word;
+    celebrate(cm);if(c.after){const q=document.querySelector('.bigsay .kana');if(q)q.innerHTML=[...c.after].map(ch=>`<span>${ch}</span>`).join('');setTimeout(()=>speak(c.after),500)}Q.i++;app.querySelectorAll('.ch').forEach(b=>b.disabled=true);setTimeout(nextQ,1100);
+  }else{btn.classList.add('bad');btn.disabled=true;Q.miss=true;Q.combo=0;fb.className='bub bad';fb.textContent='もういちど！';}
+}
+function finish(){
+  resetDay();const k=Q.kind,room=Math.max(0,CAP-(S.earned[k]||0)),get=Math.min(Q.good*10+(Q.good===5?10:0),room);
+  S.coins[10]+=get/10;S.earned[k]=(S.earned[k]||0)+get;
+  const st=S.sday<STAMP_DAY&&S.stamps<10;if(st){S.stamps++;S.sday++}save();header();
+  app.innerHTML=`<div class="qcard" style="margin-top:16px"><div><h2 style="margin:0">${Q.good}もん せいかい！</h2>${Q.good===5&&get?'<p class="note" style="margin:4px 0 0">ぜんもん せいかいで ボーナス 10えん</p>':''}
+   ${get?`<div class="coins rain" style="margin:14px 0">${Array.from({length:get/10},(_,i)=>coin(10,50).replace('<svg','<svg style="animation-delay:'+i*.15+'s"')).join('')}</div><div class="price">${get}<small>えん</small> もらった！</div>`
+   :`<p>${room?'つぎは がんばろう':'きょうの この もんだいの おかねは おしまい。<br>ほかの もんだいも やってみよう'}</p>`}</div></div>
+  <div class="scard"><b>${st?'スタンプ ゲット！':S.stamps>=10?'カードが いっぱい！ おうちで えさと こうかんしよう':'きょうの スタンプは おしまい'}</b>
+   <div class="sgrid">${Array.from({length:10},(_,i)=>`<i class="${i<S.stamps?'on':''}${st&&i===S.stamps-1?' new':''}">${i<S.stamps?paw():i+1}</i>`).join('')}</div></div>
+  <button class="primary" data-play="${k}">もういちど</button><button class="primary" style="background:var(--sage);box-shadow:0 5px 0 #6f7262" data-go="quiz">ほかの もんだい</button>`;
+  Q=null;
+}
+
+/* ---- おみせ ---- */
+let shopTab='fuku',buying=null,tray=[];
+function shop(){
+  app.innerHTML=`<div class="tabs">${[['fuku','ふく'],['kutsu','くつ'],['kami','かみ'],['ie','おうち']].map(([k,l])=>`<button class="tab ${shopTab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>
+  <div class="shop">${ITEMS.filter(i=>i.kind===shopTab).map(i=>{const own=S.owned.includes(i.id);return`<button class="item ${own?'own':''}" data-buy="${i.id}">${pic(i,96)}<span class="nm">${i.name}</span>${own?'<span class="tag">もってる</span>':`<span class="price">${i.price}<small>えん</small></span>`}</button>`}).join('')}</div>
+  <div class="toast" id="fb"></div>`;
+}
+function tryBuy(id){
+  const it=byId(id),fb=document.getElementById('fb');
+  if(S.owned.includes(id))return;
+  if(total()<it.price){fb.textContent=`おかねが たりないよ（あと ${it.price-total()}えん）`;return}
+  buying=id;tray=[];location.hash='pay';
+}
+function clerk(msg){return`<div class="clerk"><img src="img/tenin.png" alt="おみせの ひと"><div class="bubble" id="bubble">${msg}</div></div>`}
+function pay(){
+  const it=byId(buying);if(!it){location.hash='shop';return}
+  const left={...S.coins};tray.forEach(v=>left[v]--);const t=tray.reduce((a,v)=>a+v,0);
+  app.innerHTML=`${clerk(`${it.name}は <span class="price">${it.price}<small>えん</small></span> だよ`)}
+  <div class="paybox"><div class="row">${pic(it,64)}<span>${it.name}</span><span class="price">${it.price}<small>えん</small></span></div></div>
+  <div class="paybox"><h3>さいふ（タップして だす）</h3><div class="wallet">${DENOM.map(d=>`<button class="wc" data-put="${d}" ${left[d]?'':'disabled'}>${coin(d,48)}×${left[d]}</button>`).join('')}</div></div>
+  <div class="paybox"><h3>だした おかね（タップで もどす）</h3><div class="tray">${tray.map((v,i)=>`<button data-back="${i}">${coin(v,44)}</button>`).join('')||'<span class="note">まだ だしていないよ</span>'}</div><div class="tot">${t}<small>えん</small></div></div>
+  <div class="fb bad" id="fb"></div>
+  <button class="primary" id="payBtn" ${t>=it.price?'':'disabled'}>これで はらう</button>`;
+}
+function doPay(){
+  const it=byId(buying),t=tray.reduce((a,v)=>a+v,0),fb=null;
+  const extra=tray.find(v=>t-v>=it.price);
+  if(extra){const m=`${extra}えんだまを 1まい もどしても かえるよ`;document.getElementById('bubble').textContent=m;return}
+  const change=t-it.price;
+  let r=change;const back=[];for(const d of DENOM){while(r>=d){back.push(d);r-=d}}
+  const msg=change?`おつりは <span class="price">${change}<small>えん</small></span> ね。<br>まいど ありがとう！`:'ぴったりだね。<br>まいど ありがとう！';
+  app.innerHTML=`${clerk(msg)}
+  <div class="paybox"><div class="row"><span>ねだん <span class="price">${it.price}<small>えん</small></span></span><span>だした <span class="price" style="color:var(--ink)">${t}<small>えん</small></span></span></div></div>
+  ${change?`<div class="paybox"><h3>おつり</h3><div class="coins rain">${back.map((v,i)=>coin(v,50).replace('<svg','<svg style="animation-delay:'+i*.12+'s"')).join('')}</div></div>`:''}
+  <button class="primary" id="thxBtn">ありがとう</button>`;
+  doPay.ctx={it,back};
+}
+function wearOn(id){const it=byId(id);if(it.kind!=='ie')S.wear=S.wear.filter(w=>byId(w)?.kind!==it.kind);if(!S.wear.includes(id))S.wear.push(id)}
+function complete(it,back){
+  tray.forEach(v=>S.coins[v]--);back.forEach(v=>S.coins[v]++);
+  S.owned.push(it.id);wearOn(it.id);save();header();
+  tray=[];buying=null;popId=it.id;location.hash='home';
+}
+
+/* ---- もちもの ---- */
+function items(){
+  const mine=ITEMS.filter(i=>S.owned.includes(i.id));
+  app.innerHTML=`<h2>もちもの</h2><p class="note">タップで きがえる。くつは げんかんに おくよ</p>
+  ${mine.length?[['fuku','ふく'],['kutsu','くつ'],['kami','かみ'],['ie','おうち']].map(([k,l])=>{const m=mine.filter(i=>i.kind===k);return m.length?`<h2 style="font-size:20px">${l}</h2><div class="mine">${m.map(i=>`<button class="item ${S.wear.includes(i.id)?'on':''}" data-wear="${i.id}">${pic(i,80)}<span class="nm">${i.name}</span><span class="note">${S.wear.includes(i.id)?(k==='ie'?'おいてる':k==='kami'?'そめてる':'きてる'):'しまってる'}</span></button>`).join('')}</div>`:''}).join(''):'<p>まだ なにも ないよ。おみせで かってみよう</p>'}
+  <div class="parent"><p class="note">おうちの ひと むけ</p><button class="small" id="rst">データを さいしょに もどす</button> <span class="note" id="rstMsg"></span><p class="note">こえ：HTS Voice Mei（名古屋工業大学、CC BY 3.0）／Open JTalk</p></div>`;
+}
+
+
+const SMK={'ぁ':'あ','ぃ':'い','ぅ':'う','ぇ':'え','ぉ':'お','ゃ':'や','ゅ':'ゆ','ょ':'よ','っ':'つ','ゎ':'わ'};
+const DAK={};[...'がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ'].forEach((c,i)=>DAK[c]='かきくけこさしすせそたちつてとはひふへほはひふへほ'[i]);
+const endOf=w=>{let c=w[w.length-1];if(c==='ー')c=w[w.length-2];return SMK[c]||c};
+const okStart=(w,c)=>w[0]===c||DAK[w[0]]===c||DAK[c]===w[0];
+const pick=a=>a[rnd(a.length)];
+let SR=null;
+function asobi(){app.innerHTML=`<h2>あそぶ</h2><div class="tiles"><button class="tile" id="srStart"><span class="ex">しりとり</span>しりとり<small>ねこと ことばを つなげよう</small></button><button class="tile" data-go="juunishi"><span class="ex">ね うし とら</span>じゅうにし<small>どうぶつの じゅんばん</small></button></div>`}
+function juunishi(){app.innerHTML=`<h2>じゅうにし</h2><p class="note" style="margin:0">かみさまの ところへ きた じゅんばん。タップすると なまえを いうよ。${new Date().getFullYear()}ねんは「${ETO[thisEto()]}」</p>
+  <div class="zukan">${ETO.map((n,i)=>`<button class="zk ${i===thisEto()?'on':''}" data-zk="${i}"><b>${i+1}</b>${etoImg(i,64)}${n}</button>`).join('')}</div>
+  <button class="primary" id="zkAll">じゅんばんに きく</button>`}
+function zkAll(){let i=0;const step=()=>{document.querySelectorAll('.zk').forEach((b,j)=>b.style.transform=j===i?'scale(1.12)':'');if(i>=12){document.querySelectorAll('.zk').forEach(b=>b.style.transform='');return}speak(ETO[i]);i++;setTimeout(step,1100)};step()}
+function srStart(){SR={chain:[['しりとり','me']],used:new Set(['しりとり']),mine:0,busy:false};location.hash='shiritori';srTurn()}
+function srTurn(){
+  if(!SR){location.hash='asobi';return}
+  const last=SR.chain[SR.chain.length-1][0],c=endOf(last);
+  const avail=WORDS.filter(w=>!SR.used.has(w));
+  const good=avail.filter(w=>okStart(w,c)&&!w.endsWith('ん')),trap=avail.filter(w=>okStart(w,c)&&w.endsWith('ん')),bad=avail.filter(w=>!okStart(w,c)&&!w.endsWith('ん'));
+  if(!good.length)return srEnd(true);
+  const o=[pick(good)];if(trap.length&&Math.random()<.45)o.push(pick(trap));while(o.length<3){const w=pick(bad);if(!o.includes(w))o.push(w)}
+  SR.opts=shuffle(o);SR.c=c;srRender();
+}
+function srRender(msg,wait){
+  const ch=SR.chain.slice(-5),c=SR.c;
+  app.innerHTML=`<div class="srchain">${SR.chain.length>5?'<span class="srarrow">…</span>':''}${ch.map(([w,who],i)=>`${i?'<span class="srarrow">→</span>':''}<span class="srw ${who}"><small>${who==='cat'?'ねこ':'わたし'}</small>${w}</span>`).join('')}</div>
+  ${wait?'<div class="qcard" style="min-height:0"><div class="srhead">ねこの ばん…</div></div>':`<div class="qcard" style="min-height:0"><div class="srhead"><span class="srbig">${c}</span><span>から はじまる<br>ことばは？</span></div>
+  <p class="note" style="margin:0">つないだ かず ${SR.mine} / 10</p></div>
+  <div class="choices">${SR.opts.map(w=>`<button class="ch word" data-sr="${w}">${w}</button>`).join('')}</div>`}
+  <div class="react" id="react"><div class="bub" id="fb" ${wait?'style="border-color:#e39a4a"':''}>${msg||'どれに する？'}</div><img src="img/neko/${S.cat}.png" alt="" style="height:90px"></div>`;
+}
+function srPick(btn){
+  if(SR.busy)return;const w=btn.dataset.sr,fb=document.getElementById('fb');
+  if(!okStart(w,SR.c)){btn.disabled=true;btn.classList.add('bad');fb.className='bub bad';fb.textContent=`「${SR.c}」から はじまって いないよ`;return}
+  if(w.endsWith('ん')){btn.disabled=true;btn.classList.add('bad');fb.className='bub bad';fb.textContent='「ん」で おわると まけだよ！ ほかのに しよう';return}
+  btn.classList.add('good');SR.busy=true;SR.chain.push([w,'me']);SR.used.add(w);SR.mine++;fb.className='bub good';fb.textContent='いいね！';
+  if(SR.mine>=10)return setTimeout(()=>srEnd(false),900);
+  setTimeout(()=>{
+    const c=endOf(w),cand=WORDS.filter(x=>!SR.used.has(x)&&okStart(x,c)&&!x.endsWith('ん'));
+    if(!cand.length)return srEnd(true);
+    const cw=pick(cand);SR.chain.push([cw,'cat']);SR.used.add(cw);SR.busy=false;
+    setTimeout(srTurn,1400);
+    srRender('ねこ：「'+cw+'」',true);
+  },1000);
+}
+function srEnd(catLost){
+  app.innerHTML=`<div class="qcard" style="margin-top:16px"><div><h2 style="margin:0">${catLost?'ねこが まいった！':'10こ つながったよ！'}</h2>
+  <div class="srchain">${SR.chain.map(([w,who],i)=>`${i?'<span class="srarrow">→</span>':''}<span class="srw ${who}">${w}</span>`).join('')}</div>
+  <img src="img/neko/${S.cat}.png" alt="" style="height:110px"></div></div>
+  <button class="primary" id="srStart">もういちど</button><button class="primary" style="background:var(--sage);box-shadow:0 5px 0 #6f7262" data-go="home">おうちへ</button>`;
+  SR=null;
+}
+/* ---- ルーター ---- */
+const VIEWS={home,quiz:quizMenu,shop,pay,items,asobi,juunishi,shiritori:()=>{if(!SR)location.hash='asobi'}};
+function route(){const v=location.hash.slice(1);(VIEWS[v]||home)();const sc=app.querySelector('.scene');if(sc){const p=sc.querySelector('.ovi.pop');sc.scrollTop=9999;if(p&&sc.scrollHeight>sc.clientHeight)sc.scrollTop+=p.getBoundingClientRect().top-sc.getBoundingClientRect().top-sc.clientHeight*.3}header();window.scrollTo(0,0);dyeHair()}
+const dyeCache={};
+function dyeHair(){
+  const els=[...document.querySelectorAll('.girlpic')];if(!els.length)return;const put=u=>els.forEach(e=>e.tagName.toLowerCase()==='img'?e.src=u:e.setAttribute('href',u));
+  const worn=S.wear.map(byId).filter(Boolean),kami=worn.find(i=>i.kind==='kami');if(!kami)return;
+  const fuku=worn.find(i=>i.kind==='fuku')||byId('f2'),n=fuku.chara.match(/(\d+)\.png/)[1],key=n+kami.col;
+  if(dyeCache[key]){put(dyeCache[key]);return}
+  const ld=src=>new Promise((ok,ng)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ng;im.src=src});
+  Promise.all([ld(fuku.chara),ld('img/hair/'+n+'.png')]).then(([a,m])=>{
+    const w=a.naturalWidth,h=a.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
+    x.drawImage(m,0,0);const md=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h);x.drawImage(a,0,0);
+    const id=x.getImageData(0,0,w,h),d=id.data,t=[1,3,5].map(i=>parseInt(kami.col.slice(i,i+2),16));
+    for(let i=0;i<d.length;i+=4){if(md[i]<128)continue;const L=.299*d[i]+.587*d[i+1]+.114*d[i+2],k=.3+.7*Math.min(L/70,1.7);d[i]=Math.min(255,t[0]*k);d[i+1]=Math.min(255,t[1]*k);d[i+2]=Math.min(255,t[2]*k)}
+    x.putImageData(id,0,0);dyeCache[key]=cv.toDataURL();put(dyeCache[key]);
+  }).catch(()=>{});
+}
+
+/* 「ゲームの まち」の中で開いたときだけ 出るボタン */
+if(window.name==='hub'){const m=document.getElementById('machiBtn');m.hidden=false;m.onclick=()=>parent.postMessage({machi:'home'},'*')}
+addEventListener('hashchange',route);
+document.getElementById('homeBtn').onclick=()=>{location.hash='home'};
+let rstArm=false;
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go)location.hash=d.go;
+  else if(d.play){location.hash='play';startQuiz(d.play)}
+  else if(b.id==='sayBtn'&&Q)speak(Q.cur.say,true);
+  else if(d.a!==undefined&&Q)answer(b);
+  else if(d.tab){shopTab=d.tab;shop()}
+  else if(d.buy)tryBuy(d.buy);
+  else if(d.put){tray.push(+d.put);pay();}
+  else if(d.back!==undefined){tray.splice(+d.back,1);pay()}
+  else if(b.id==='payBtn')doPay();
+  else if(b.id==='xchg'&&S.coins[10]>=10){S.coins[10]-=10;S.coins[100]++;save();home();header();dyeHair()}
+  else if(b.id==='trade'&&S.stamps>=10){S.stamps=0;S.food++;save();home();header();dyeHair()}
+  else if(b.id==='feed'&&S.food>0){S.food--;if(S.cat<10){S.cat++;popId='cat'}else{popId='cat'}save();home();header();dyeHair()}
+  else if(b.id==='srStart')srStart();
+  else if(d.zk!==undefined)speak(ETO[+d.zk]);
+  else if(b.id==='zkAll')zkAll();
+  else if(d.sr)srPick(b);
+  else if(b.id==='thxBtn'&&doPay.ctx){const{it,back}=doPay.ctx;doPay.ctx=null;complete(it,back)}
+  else if(d.wear){const i=S.wear.indexOf(d.wear);if(i<0)wearOn(d.wear);else if(!/^f\d+$/.test(d.wear))S.wear.splice(i,1);save();items()}
+  else if(b.id==='rst'){if(!rstArm){rstArm=true;document.getElementById('rstMsg').textContent='もういちど おすと けします';return}S=blank();save();rstArm=false;location.hash='home'}
+});
+app.addEventListener('click',e=>{if(e.target.id==='catImg'){const c=e.target;c.classList.remove('pop');void c.getBoundingClientRect();c.classList.add('ovi','pop')}});
+window.__t={q:()=>Q&&Q.cur?String(Q.cur.ans):null,sr:()=>SR?SR.opts.find(w=>okStart(w,SR.c)&&!w.endsWith('ん')):null,s:()=>S};
+VIEWS.play=()=>{if(!Q)location.hash='quiz'};
+route();
+}
+</script>
+</body>
+</html>

@@ -62,4 +62,4 @@ function draw(){requestAnimationFrame(draw);const m=Math.max(20,...cnt);cnt.forE
 $('end').onclick=()=>{const s=sum(),o=s.m/2,v=how==='中継サーバー経由'?'つながりましたが、外の中継サーバーを通っています':s.m<40&&s.w<100&&s.l<5?'十分に速いです。レース対戦もできます':s.m<120&&s.l<10?'使えます。レースは少し工夫して作ります':'遅れが大きめです。交代で遊ぶゲーム向きです';const rows=[['つながり方',how||'不明'],['片道の遅れ（ふつう）',Math.round(o)+' ミリ秒'],['片道の遅れ（遅いとき）',Math.round(s.w/2)+' ミリ秒'],['いちばん遅かったとき',Math.round(s.x/2)+' ミリ秒'],['届かなかった割合',s.l.toFixed(1)+' %'],['調べた回数',String(back)],['記録',log.join('、')]];
  const r=$('res');r.textContent='';const b=document.createElement('b');b.textContent=v;r.append(b);const t=document.createElement('table');for(const w of rows){const q=t.insertRow();for(const c of w)q.insertCell().textContent=c}r.append(t);$('ar').hidden=true;$('home').hidden=false;say('この がめんを しゃしんに とって おくってね');show(['res','re'])};
 window.netTest={sum,G:()=>G,cnt:()=>cnt,off:()=>off,how:()=>how}}
-</script><script src="../back.js"></script></body></html>
+</script><script src="../back.js?v=2"></script></body></html>

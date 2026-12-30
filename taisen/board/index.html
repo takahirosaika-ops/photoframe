@@ -54,4 +54,4 @@ const go5={n:'5つ ならべ',how:'じゅんばんに いしを おいて、た�
  cpu(S,i,lv){const v=i===S.f?1:2,w=S.w,b=S.b,c=(w-1)/2;let B=-1,bs=-1;for(let k=0;k<b.length;k++){if(b[k])continue;const me=this.sco(b,w,k,v),op=this.sco(b,w,k,3-v),e=5-Math.max(Math.abs(k%w-c),Math.abs((k/w|0)-c))*.7;let s=me*[.8,1.1,1.15][lv]+op*[.35,.8,1][lv]+e;s*=1+Math.random()*[.9,.2,.02][lv];if(!lv&&s<3000)s=s**.6*(.3+Math.random());if(s>bs){bs=s;B=k}}return{i:B}},
  view(S){return{b:S.b,f:S.f,last:S.last,win:S.win,w:S.w}},render(c){const b=c.V.b;board(c,{t:'go5',w:c.V.w,h:c.V.w,can:c.mine?b.map((q,i)=>q?-1:i).filter(i=>i>=0):[]})}};
 Table({title:'ふたりで ボードゲーム',key:'minna-board-v1',max:2,local:1,games:{rev,c4,go5},clear:clearB,endWait:1800});
-</script><script src="../back.js"></script></body></html>
+</script><script src="../back.js?v=2"></script></body></html>
