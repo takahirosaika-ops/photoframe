@@ -2,7 +2,7 @@
    ほかの ひとの ぶんは IndexedDB に しまう。Dropbox に つないで いれば /ひと/ゲーム.json で たんまつの あいだを そろえる。
    写真アプリ（photoframe.*）と おなじ ばしょに ほぞんされるので、KEYS に ある ものしか さわらない */
 window.SAVE=(()=>{
-const APP='',/* Dropbox の App key（こうかい しても よい ばんごう） */REDIR=location.origin+location.pathname;
+const APP='vq44ov4hafe8yqg',/* Dropbox の App key（こうかい しても よい ばんごう） */REDIR=location.origin+location.pathname;
 const KEYS=['ponpoko-oto-v1','obento-koushin-v1','korokoro-v1','haisha-v1','doremi-piano-v1','machi-bgm','tane-bokujo-v1','hime-gakushu-v2','umi-nurie-v1','umi-nurie-v1-snd','kaiju-game-v2','kakurenbo-sub-v1','deka-devil-v1','anaboko-v1','drive-v1','park-v1','suv-v1','kudamono-gp-v1','minna-card-v1','minna-board-v1','minna-quiz-v1','minna-quiz-my','minna-quiz-used'],PRE=['kirakira-house-v1'],isK=k=>KEYS.includes(k)||PRE.some(p=>k.startsWith(p));
 const FACE={girl:'../taisen/park/park/f0a.webp',boy:'../taisen/park/park/f1a.webp',inu:'../taisen/kart/img/h0.webp',neko:'../taisen/kart/img/h1.webp',panda:'../taisen/kart/img/h2.webp',usagi:'../taisen/kart/img/h3.webp',kuma:'../taisen/kart/img/h4.webp',pengin:'../taisen/kart/img/h5.webp',kitsune:'../taisen/kart/img/h6.webp',tora:'../taisen/kart/img/h7.webp',koara:'../taisen/kart/img/h8.webp',buta:'../taisen/kart/img/h9.webp'},IDS=Object.keys(FACE);
 const ls={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
