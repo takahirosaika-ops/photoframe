@@ -82,7 +82,7 @@ body.asobi{background:#000}
 <g id="onig" stroke="#22302a" stroke-width="3.5" stroke-linejoin="round"><path d="M40 82v8M60 82v8" stroke-width="6" stroke-linecap="round"/><path d="M50 14Q58 14 64 25L87 68Q92 86 74 87H26Q8 86 13 68L36 25Q42 14 50 14Z" fill="#fff"/><path d="M34 60H66V87H34Z" fill="#26382f"/><g stroke="none" fill="#22302a"><circle cx="42" cy="44" r="4.6"/><circle cx="58" cy="44" r="4.6"/></g><path d="M45 52q5 7 10 0" fill="none" stroke-width="3" stroke-linecap="round"/><g stroke="none" fill="#ff8a7a"><ellipse cx="32" cy="53" rx="5" ry="3"/><ellipse cx="68" cy="53" rx="5" ry="3"/></g></g>
 <g id="gem"><path d="M0-30L26-12L16 26H-16L-26-12Z" fill="var(--g)"/><path d="M0-30L26-12L0-2L-26-12Z" fill="#fff" opacity=".55"/><path d="M0-2L16 26H-16Z" fill="#fff" opacity=".28"/></g>
 </defs></svg>
-<script src="save.js?v=8673277"></script>
+<script src="save.js?v=8673489"></script>
 <script>
 {
 /* =====================================================================
@@ -178,7 +178,7 @@ $('tuY').onclick=async()=>{await full();setTimeout(()=>{if(tate.matches)tu.query
 const dl=$('dlg'),card=h=>{dl.hidden=false;dl.innerHTML=`<div class="cd">${h}</div>`},shut=()=>{dl.hidden=true;dl.innerHTML=''},wait=t=>card(`<h2>${t}</h2>`),pic=p=>`<img src="${SAVE.FACE[p]}" alt="" draggable="false">`,soon=(p,ms)=>Promise.race([p,new Promise(o=>setTimeout(o,ms))]);
 let onP=null,onB={},imp=null,hidT=0;
 dl.onclick=e=>{const p=e.target.closest('[data-p]'),b=e.target.closest('[data-b]');if(p&&onP)onP(p.dataset.p);else if(b&&!b.disabled&&onB[b.dataset.b])onB[b.dataset.b]()};
-function meB(){$('me').innerHTML=(SAVE.cur?pic(SAVE.cur):'')+(SAVE.linked()&&!SAVE.guest?`<i class="${SAVE.st.state}"></i>`:'')}
+function meB(){$('me').innerHTML=(SAVE.cur?pic(SAVE.cur):'')+(SAVE.cur&&!SAVE.guest?`<i class="${SAVE.linked()?SAVE.st.state:''}"></i>`:'')}
 SAVE.change=()=>{meB();if($('svs'))$('svs').textContent=stT()};SAVE.playing=()=>!!now;
 /* はじめて つないだ とき、たんまつと Dropboxの りょうほうに データが あれば きく */
 SAVE.ask=()=>new Promise(o=>{const h=dl.innerHTML,hd=dl.hidden,ob=onB,op=onP;card(`<h2>つづきが 2つ あるよ</h2><p>この たんまつの つづきと、ほかの たんまつの つづきが ちがうみたい。どっちで あそぶ？</p><div class="rw"><button class="b2 go" data-b="a">この たんまつの つづき</button><button class="b2 go" data-b="b">ほかの たんまつの つづき</button></div>`);asking=1;const f=v=>{asking=0;onB=ob;onP=op;if(hd)shut();else dl.innerHTML=h;o(v)};onB={a:()=>f('here'),b:()=>f('cloud')}});let asking=0;
@@ -190,7 +190,7 @@ async function who(ttl){const L=await SAVE.people(),left=!SAVE.cur&&!imp&&Object
 /* ゲスト：まえの ゲストの つづきが あれば きく */
 async function gst(){if(!await SAVE.gData()){pickP('guest');return}card('<h2>ゲストで あそぶ</h2><p>まえの ゲストの つづきが のこって いるよ</p><div class="rw"><button class="b2 go" data-b="n">はじめから</button><button class="b2" data-b="c">つづきから</button><button class="b2" data-b="x">もどる</button></div>');onP=null;onB={async n(){wait('じゅんびちゅう…');await SAVE.gNew();pickP('guest')},c:()=>pickP('guest'),x:()=>who()}}
 async function pickP(p){onP=null;wait('じゅんびちゅう…');if(SAVE.linked()&&SAVE.cur&&SAVE.cur!==p)await until(SAVE.sync({push:1}),3000);await SAVE.choose(p);meB();if(SAVE.linked())await until(SAVE.sync(),7000);
- if(imp){const o=imp,go=async()=>{imp=null;await SAVE.take(o);card(`<h2>ひっこし できたよ！</h2><p>${Object.keys(o).length}この データを いれました</p><button class="b2 go" data-b="x">あそぶ</button>`);onB={x:shut};SAVE.sync()},H=SAVE.here();
+ if(imp){const o=imp,go=async()=>{imp=null;await SAVE.take(o);const lk=SAVE.ready()&&!SAVE.linked();card(`<h2>ひっこし できたよ！</h2><p>${Object.keys(o).length}この データを、この たんまつに いれました</p>${lk?'<p>つぎは Dropboxに つなぐと、ほかの たんまつでも つづきを あそべます（おとなの ひとが ログインします）</p>':''}<div class="rw">${lk?'<button class="b2 go" data-b="ln">Dropboxに つなぐ</button>':''}<button class="b2 ${lk?'':'go'}" data-b="x">${lk?'あとで':'あそぶ'}</button></div>`);onB={x:shut,ln:()=>SAVE.link()};SAVE.sync()},H=SAVE.here();
   if(Object.keys(o).some(k=>k in H&&H[k]!==o[k])){card(`<h2>ひっこしの データに いれかえる？</h2><p>この ひとには もう データが あるよ。おなじ ゲームは、ひっこしの ほうに かわるよ</p><div class="rw"><button class="b2 go" data-b="y">いれかえる</button><button class="b2" data-b="n">やめる</button></div>`);onB={y:go,n(){imp=null;shut()}};return}await go();return}
  shut()}
 const stT=()=>{const s=SAVE.st;return SAVE.guest?'ゲストの データは、この たんまつの なかだけに のこります':!SAVE.linked()?'いまは、この たんまつの なかだけに ほぞんして います':s.busy?'そろえて います…':s.state==='ng'?'うまく つながりませんでした。あとで もういちど ためします':s.last?'Dropboxに ほぞん できて います（'+new Date(s.last).toLocaleTimeString('ja-JP',{hour:'numeric',minute:'2-digit'})+'）':'Dropboxに つながって います'};
