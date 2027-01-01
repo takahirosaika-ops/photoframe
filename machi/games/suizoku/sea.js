@@ -1,0 +1,76 @@
+/* いきものの かたち。まえ＝+x、うえ＝+y。ぜんぶ じぶんで つくった かたち */
+const SEA=(()=>{
+const TH=THREE,C=h=>new TH.Color(h),cl=(v,a,b)=>v<a?a:v>b?b:v,PI=Math.PI;
+/* かたちを 1つに まとめる。c は いろ、または (x,y,z)=>いろ */
+function mg(L){const P=[],K=[],N=[],v=new TH.Vector3(),n=new TH.Vector3(),m=new TH.Matrix4(),e=new TH.Euler(),q=new TH.Quaternion(),nm=new TH.Matrix3();for(const[g0,c,t=[],r=[],s=[1,1,1]]of L){const g=g0.index?g0.toNonIndexed():g0;if(!g.attributes.normal)g.computeVertexNormals();m.compose(new TH.Vector3(t[0]||0,t[1]||0,t[2]||0),q.setFromEuler(e.set(r[0]||0,r[1]||0,r[2]||0)),new TH.Vector3(...s));nm.getNormalMatrix(m);const p=g.attributes.position,a=g.attributes.normal;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);n.fromBufferAttribute(a,i).applyMatrix3(nm).normalize();const k=typeof c==='function'?C(c(v.x,v.y,v.z)):C(c),f=.86+.2*n.y+.05*n.x;P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);K.push(cl(k.r*f,0,1),cl(k.g*f,0,1),cl(k.b*f,0,1))}}const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setAttribute('normal',new TH.Float32BufferAttribute(N,3));g.setAttribute('color',new TH.Float32BufferAttribute(K,3));return g}
+const sp=(r=1,a=10,b=7)=>new TH.SphereGeometry(r,a,b),cy=(a,b,h,n=8)=>new TH.CylinderGeometry(a,b,h,n),co=(r,h,n=6)=>new TH.ConeGeometry(r,h,n),bx=(a,b,c)=>new TH.BoxGeometry(a,b,c);
+const tri=(...a)=>{const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(a,3));g.computeVertexNormals();return g};
+/* さかな：H＝たかさ、W＝あつみ、pf＝いちばん ふとい ところ */
+function fish(o){const H=(o.H||.34)/2,W=(o.W||.14)/2,n=9,m=8,pf=o.pf||.38,A=[],hh=u=>H*Math.pow(Math.max(0,Math.sin(PI*Math.pow(u*.93+.02,Math.log(.5)/Math.log(pf)))),o.pw||.8)+.018;const pt=(i,j)=>{const u=i/n,a=j/m*2*PI,h=hh(u);return[.5-u*.86,Math.sin(a)*h+(o.bump?o.bump*Math.exp(-((u-.14)**2)/.005)*Math.max(0,Math.sin(a)):0),Math.cos(a)*Math.min(W,h)*(h/H)]};for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1);A.push(...a,...c,...b,...a,...d,...c)}
+ const body=(x,y)=>{const u=(.5-x)/.86;if(o.v){for(const[a,b,c]of o.v)if(u>a&&u<b)return c}if(o.hs)for(const[a,b,c]of o.hs)if(y/H>a&&y/H<b&&u>.16)return c;return y>H*(o.sp==null?.15:o.sp)?o.a:y<-H*.35?(o.b||o.a):(o.m||o.a)};
+ const t=o.t||o.a,tl=o.tl||.2,th=o.th||H*.95,L=[[tri(...A),body],[tri(-.33,0,0,-.36-tl,th,0,-.36-tl*.55,0,0),t],[tri(-.33,0,0,-.36-tl*.55,0,0,-.36-tl,-th,0),t]];
+ const D=o.d||H*.55,f=o.fc||o.a;L.push([tri(.2,hh(.34)*.9,0,-.05,hh(.62)*.9+D,0,-.26,hh(.86)*.7,0),f],[tri(-.02,-hh(.6)*.9,0,-.16,-hh(.75)-D*.7,0,-.27,-hh(.87)*.7,0),f]);if(o.dd)L.push([tri(.26,hh(.28)*.9,0,.05,hh(.5)+D,0,-.05,hh(.62)*.9,0),f]);
+ for(const s of[-1,1]){L.push([tri(.16,-H*.12,s*W*.95,-.02,-H*.5,s*(W+.07),.0,-H*.1,s*(W+.04)),f]);const ex=o.ex||.36,ey=o.ey||H*.25,u=(.5-ex)/.86,ez=Math.min(W,hh(u))*(hh(u)/H)*.86,r=o.er||.035;L.push([sp(r,6,5),o.ec||'#fff',[ex,ey,s*ez]],[sp(r*.62,6,5),'#101018',[ex+.008,ey,s*(ez+r*.55)]])}
+ if(o.sn)L.push([co(.022,o.sn,5),o.a,[.5+o.sn/2-.02,0,0],[0,0,-PI/2]]);return mg(L)}
+const S={};const add=(id,n,l,g,o)=>S[id]={id,n,l,g,...o};
+add('aji','マアジ',.3,fish({H:.27,W:.12,a:'#6f8d7c',m:'#d9dfc9',b:'#f2f4ec',t:'#e2cf5a',hs:[[.05,.2,'#e8d868']]}));
+add('shima','シマアジ',.75,fish({H:.36,W:.14,a:'#5f86a0',m:'#dfe6ea',b:'#f6f8f8',t:'#d9c960',hs:[[.0,.22,'#f0d64e']]}));
+add('buri','ブリ',.95,fish({H:.27,W:.15,a:'#34597f',m:'#dbe3e8',b:'#f4f6f6',t:'#c7b64e',hs:[[.1,.26,'#e0c94a']],tl:.18}));
+add('suma','スマ',.7,fish({H:.3,W:.19,a:'#1f3b66',m:'#b9c7d6',b:'#eef2f5',t:'#26466e',tl:.17,th:.17,d:.05,dd:1}));
+add('gin','ギンガメアジ',.6,fish({H:.36,W:.13,a:'#7f97a8',m:'#cfd9e0',b:'#eef2f4',t:'#8ea0aa'}));
+add('madai','マダイ',.6,fish({H:.42,W:.17,a:'#e8735f',m:'#f2a08c',b:'#f8d9cd',t:'#e06a58',dd:1}));
+add('kobu','コブダイ',1,fish({H:.36,W:.21,a:'#b5645a',m:'#c98273',b:'#e0b3a0',t:'#a3564e',bump:.1,pf:.32,dd:1,d:.06}));
+add('mebaru','メバル',.28,fish({H:.36,W:.17,a:'#6b5636',m:'#9c8052',b:'#d8c9a2',er:.055,dd:1}));
+add('kasago','カサゴ',.3,fish({H:.34,W:.2,a:'#a2452f',m:'#c66b48',b:'#e9c3a2',v:[[.3,.4,'#7c3322'],[.55,.65,'#7c3322']],dd:1,d:.1}));
+add('kono','コノシロ',.26,fish({H:.3,W:.1,a:'#4a708a',m:'#dbe4e6',b:'#f5f7f6',t:'#d8cf8a'}));
+add('ikana','イカナゴ',.2,fish({H:.1,W:.07,a:'#6c8c84',m:'#c8d6cf',b:'#eef3ee',d:.02}));
+add('karei','カレイ',.34,fish({H:.1,W:.42,a:'#8a7550',b:'#e5dcc5',d:.01}));
+add('fugu','トラフグ',.34,fish({H:.36,W:.3,a:'#6f6a55',m:'#cfcaa0',b:'#fafaf4',t:'#d6c65a',pf:.34,v:[],ec:'#f2d64a',er:.05,d:.07}));
+add('chou','チョウチョウウオ',.2,fish({H:.66,W:.1,a:'#f6cf3f',m:'#f8dd6a',b:'#fdf0b4',v:[[.12,.2,'#2b2433']],t:'#f2c22e',d:.1}));
+add('hagi','ナンヨウハギ',.24,fish({H:.48,W:.1,a:'#2456d8',m:'#2f6bf0',b:'#2456d8',t:'#ffd53e',hs:[[.28,.62,'#14193a']]}));
+add('bera','ホンソメワケベラ',.13,fish({H:.17,W:.09,a:'#4aa3f0',m:'#151a30',b:'#dcecff',t:'#3f8fe6',sp:.3}));
+add('suzume','デバスズメダイ',.1,fish({H:.46,W:.13,a:'#49c6c8',m:'#6fe0d8',b:'#c9f6ee',t:'#49c6c8'}));
+add('clown','カクレクマノミ',.13,fish({H:.42,W:.17,a:'#f47a1f',v:[[.2,.29,'#fff'],[.47,.57,'#fff'],[.85,1,'#fff']],t:'#f47a1f',dd:1}));
+add('haze','ハゼ',.12,fish({H:.2,W:.14,a:'#b89a63',m:'#d9c08a',b:'#f4e8c8',v:[[.35,.42,'#8a6a3c'],[.6,.67,'#8a6a3c']],ey:.07,dd:1}));
+add('usuba','ウスバハギ',.5,fish({H:.56,W:.09,a:'#8f9aa0',m:'#b6bfc2',b:'#d9dfe0',t:'#5c6a72',d:.16}));
+add('sagi','サギフエ',.18,fish({H:.4,W:.08,a:'#f09a72',m:'#f8c2a4',b:'#fde6d8',sn:.34,d:.14,er:.06}));
+add('kinme','キンメダイ',.4,fish({H:.4,W:.16,a:'#e0382c',m:'#ee5a48',b:'#f7a594',t:'#d92d24',ec:'#ffe07a',er:.07}));
+add('oika','オイカワ',.14,fish({H:.28,W:.1,a:'#5f8f8a',m:'#dfeceb',b:'#fff',v:[[.3,.35,'#6fc2c8'],[.45,.5,'#f0a08a'],[.6,.65,'#6fc2c8']],t:'#c8d6c0'}));
+add('kawa','カワムツ',.15,fish({H:.28,W:.12,a:'#7d6a42',m:'#22324a',b:'#f2e2b8',sp:.3,t:'#e5b84a'}));
+add('ayu','アユ',.22,fish({H:.25,W:.1,a:'#6f8a52',m:'#d6dcb2',b:'#f4f5e6',v:[[.26,.31,'#f2d23e']],t:'#c9c178'}));
+add('amago','アマゴ',.24,fish({H:.27,W:.12,a:'#6c7f52',m:'#dcd9c0',b:'#f7f3e6',v:[[.3,.34,'#56688a'],[.45,.49,'#e2573f'],[.58,.62,'#56688a'],[.72,.76,'#e2573f']]}));
+add('medaka','ミナミメダカ',.06,fish({H:.25,W:.14,a:'#d8b25a',m:'#ecd28a',b:'#fbf2d2',ec:'#fff',er:.06}));
+add('tanago','タナゴ',.1,fish({H:.42,W:.1,a:'#6f8fc0',m:'#e59ac0',b:'#f6eef4',t:'#9fd0c8'}));
+add('akame','アカメ',1.05,fish({H:.38,W:.18,a:'#7a7f78',m:'#bfc3b4',b:'#e6e6d8',t:'#6f746c',ec:'#ff3b22',er:.04,dd:1,pf:.42}));
+add('koi','コイ',.6,fish({H:.28,W:.2,a:'#f08a3c',m:'#fff',b:'#fff',v:[[.2,.4,'#e8502e'],[.6,.75,'#e8502e']]}));
+/* トサキン：まるい からだと おおきな おびれ */{const L=[[sp(.24,10,7),(x,y)=>y>0?'#f0581e':'#ff8a3c',[.12,0,0],[],[1.1,.95,.85]]];for(const s of[-1,1]){L.push([tri(-.1,.04,0,-.5,.14,s*.12,-.42,-.1,s*.34),'#ff9a5a'],[tri(-.1,.02,0,-.42,-.1,s*.34,-.16,-.16,s*.36),'#ffb27a'],[sp(.035,6,5),'#fff',[.29,.06,s*.12]],[sp(.024,6,5),'#111',[.305,.06,s*.14]])}L.push([tri(.16,.2,0,-.04,.38,0,-.12,.12,0),'#ff7a34']);add('tosa','トサキン',.2,mg(L))}
+/* エイ */{const L=[],a=[];const q=[[.5,0],[.18,.42],[-.1,.62],[-.34,.2],[-.4,0]];for(let i=0;i<4;i++)for(const s of[-1,1]){const[A,B]=[q[i],q[i+1]];a.push(0,.07,0,A[0],0,s*A[1],B[0],0,s*B[1]);a.push(0,-.05,0,A[0],0,s*A[1],B[0],0,s*B[1])}L.push([tri(...a),(x,y)=>y>.002?'#4c5763':y<-.002?'#f0f1ee':'#8c959c'],[cy(.012,.03,.8,5),'#3d4650',[-.78,0,0],[0,0,PI/2]]);for(const s of[-1,1])L.push([sp(.03,6,5),'#111',[.3,.06,s*.09]]);add('ray','アカエイ',1.5,mg(L),{wf:1})}
+/* シュモクザメ */{const L=[[fish({H:.2,W:.15,a:'#5d6a78',m:'#7b8894',b:'#dfe4e6',t:'#54616e',th:.02,d:.14,pf:.42,er:.001}),'#6d7a87'],[bx(.13,.045,.46),'#687583',[.47,0,0]],[tri(-.34,0,0,-.62,.26,0,-.44,.02,0),'#54616e'],[tri(-.34,0,0,-.52,-.1,0,-.42,0,0),'#54616e']];for(const s of[-1,1])L.push([sp(.03,6,5),'#0d0f14',[.49,0,s*.235]],[tri(.24,-.05,s*.05,.02,-.1,s*.36,.08,-.05,s*.06),'#5d6a78']);add('ham','アカシュモクザメ',2.1,mg(L))}
+/* タカアシガニ */const crab=(c,c2,leg,bd)=>{const L=[[sp(bd,9,6),c,[0,leg*.5,0],[],[1,.6,1.05]]];for(const s of[-1,1]){for(let i=0;i<4;i++){const a=(i-1.5)*.42,x=Math.sin(a),z=s*Math.cos(a),l=leg;L.push([cy(leg*.035,leg*.045,l*.72,5),i%2?c:c2,[x*l*.3,leg*.62,z*l*.34],[s*1.05,a*s,0]],[cy(leg*.018,leg*.035,l*.72,5),c2,[x*l*.72,leg*.32,z*l*.74],[-s*.5,a*s,0]])}L.push([cy(leg*.03,leg*.04,leg*.7,5),c,[.3*leg,leg*.5,s*leg*.25],[0,0,1.2]],[sp(leg*.07,6,5),'#fff3e0',[.62*leg,leg*.38,s*leg*.28]],[sp(bd*.13,5,4),'#111',[bd*.95,leg*.56,s*bd*.3]])}return mg(L)};
+add('crab','タカアシガニ',1,crab('#d9512c','#e97a4a',.85,.2),{sit:1,walk:1});add('kani','カニ',1,crab('#c9402e','#e0694a',.11,.045),{sit:1,walk:1});
+add('guso','オオグソクムシ',.14,mg([[sp(.5,10,6),(x)=>Math.floor((x+2)*9)%2?'#c9b6a2':'#a8937f',[0,.2,0],[],[1,.45,.55]],...[-1,1].map(s=>[sp(.06,5,4),'#111',[.4,.26,s*.16]])]),{sit:1,walk:1});
+{const L=[[cy(.11,.16,.62,8),x=>Math.floor((x+2)*12)%2?'#a53a24':'#7d2a1e',[-.12,.16,0],[0,0,PI/2]],[sp(.17,8,6),'#a53a24',[.24,.17,0],[],[1.2,.8,.8]],[tri(-.42,.14,0,-.66,.12,-.2,-.66,.12,.2),'#c9603c']];for(const s of[-1,1]){L.push([cy(.008,.022,.95,5),'#d9744a',[.72,.4,s*.2],[s*.25,0,-1.05]],[sp(.03,5,4),'#111',[.4,.26,s*.07]]);for(let i=0;i<4;i++)L.push([cy(.012,.018,.3,4),'#c9603c',[.16-i*.1,.08,s*.18],[s*.9,0,0]])}add('ise','イセエビ',.4,mg(L),{sit:1,walk:1});add('ebi','エビ',.1,mg(L.map(l=>[l[0],typeof l[1]==='function'?x=>Math.floor((x+2)*8)%2?'#fff':'#e85a4a':'#f2e6f0',...l.slice(2)])),{sit:1,walk:1})}
+{const L=[[sp(.1,8,5),'#e8823c',[0,.06,0],[],[1,.5,1]]];for(let i=0;i<5;i++){const a=i/5*6.283;L.push([co(.085,.4,6),'#ee9450',[Math.cos(a)*.22,.05,Math.sin(a)*.22],[PI/2,0,-a+PI/2].map((v,k)=>k===0?0:k===1?-a:-PI/2),[1,1,.6]])}add('star','ヒトデ',.26,mg(L),{sit:1})}
+{const L=[[cy(.02,.03,.9,5),'#d9c08a',[0,.45,0]]];for(let i=0;i<8;i++){const a=i/8*6.283;L.push([cy(.008,.02,.42,4),'#e8d3a0',[Math.cos(a)*.15,1,Math.sin(a)*.15],[Math.sin(a)*.8,0,-Math.cos(a)*.8]])}add('tori','トリノアシ',.55,mg(L),{sit:1,sway:1})}
+/* クラゲ */const jelly=(c,c2,ten,dots)=>{const L=[[new TH.SphereGeometry(.5,14,7,0,6.3,0,PI*.52),(x,y,z)=>dots&&Math.sin(x*16)*Math.sin(z*16)>.35?'#fff':y>.3?c2:c,[0,0,0],[],[1,.72,1]]];for(let i=0;i<6;i++){const a=i/6*6.283;L.push([cy(.05,.012,ten,4),c2,[Math.cos(a)*.16,-ten/2,Math.sin(a)*.16]])}for(let i=0;i<10;i++){const a=i/10*6.283;L.push([cy(.008,.004,ten*(dots?.3:1.1),3),c,[Math.cos(a)*.46,-ten*(dots?.15:.55),Math.sin(a)*.46]])}return mg(L)};
+add('jelly','ミズクラゲ',.24,jelly('#bcd8ff','#f2f8ff',.35),{jel:1});add('akajelly','アカクラゲ',.22,jelly('#e07a4a','#ffd9b0',1.6),{jel:1});add('tako2','タコクラゲ',.17,jelly('#3f9fc8','#8fd8ee',.7,1),{jel:1});
+/* タコ・イカ */{const L=[[sp(.2,9,7),'#b8523c',[-.05,.3,0],[],[1,1.15,.95]],[sp(.15,8,6),'#c2604a',[.05,.14,0]]];for(let i=0;i<8;i++){const a=i/8*6.283+.2;L.push([cy(.02,.06,.46,5),i%2?'#c2604a':'#b04b36',[Math.cos(a)*.26,.06,Math.sin(a)*.26],[Math.sin(a)*1.35,0,-Math.cos(a)*1.35]])}for(const s of[-1,1])L.push([sp(.045,6,5),'#ffe9a8',[.14,.24,s*.1]],[sp(.026,5,4),'#111',[.18,.24,s*.11]]);add('tako','マダコ',.5,mg(L),{sit:1,sway:1})}
+const squid=(c,c2)=>{const L=[[sp(.3,10,7),(x,y)=>y>0?Math.floor((x+2)*22)%3?c:c2:'#f4e6cf',[-.1,0,0],[],[1.15,.5,.62]],[sp(.15,8,6),c,[.3,0,0]]];for(let i=0;i<6;i++){const a=i/6*6.283;L.push([cy(.03,.012,.3,4),c,[.5,Math.sin(a)*.05-.02,Math.cos(a)*.07],[0,0,PI/2+.25]])}for(const s of[-1,1])L.push([tri(.2,0,s*.17,-.1,0,s*.3,-.46,0,0),'#e8cfa0'],[sp(.05,6,5),'#fff',[.33,.04,s*.12]],[sp(.03,5,4),'#111',[.34,.04,s*.155]]);return mg(L)};
+add('ika','コウイカ',.34,squid('#b89a4a','#7c5f2c'));add('hotaru','ホタルイカ',.09,squid('#7fb8ff','#e8f6ff'));
+add('anago','マアナゴ',.5,mg([[cy(.05,.05,1,7),(x)=>'#9c7a52',[-.05,0,0],[0,0,PI/2]],[sp(.07,8,6),'#a8865c',[.46,0,0],[],[1.5,.9,.9]],...[-1,1].map(s=>[sp(.018,5,4),'#111',[.52,.03,s*.045]])]),{sit:1,peek:1});
+/* ---------- おおきな いきもの ---------- */
+const big={};
+{const top='#5d6c7c',bel='#c6ced4',L=[[fish({H:.27,W:.25,a:top,m:'#7c8a98',b:bel,pf:.36,t:top,th:.001,d:.13,tl:.01,er:.014,ec:'#1a1a22',ex:.33,ey:.0}),(x,y)=>y>.035?top:y<-.04?bel:'#8593a0'],[co(.045,.17,7),'#6f7d8b',[.55,-.02,0],[0,0,-PI/2]]];for(const s of[-1,1])L.push([tri(-.33,0,0,-.5,0,s*.17,-.42,0,0),top],[tri(.2,-.08,s*.08,.02,-.15,s*.25,.08,-.08,s*.09),top],[sp(.012,5,4),'#0d0f14',[.35,.005,s*.108]]);for(let i=0;i<26;i++){const a=(i*2.4)%6.28;L.push([sp(.008,4,3),'#d9e0e4',[.15-(i%9)*.05,-.02+Math.sin(a)*.06,(i%2?1:-1)*.118]])}big.iruka=mg(L)}
+{const c='#5a4130',c2='#6e5340',L=[[fish({H:.27,W:.24,a:c,m:c2,b:'#7d6450',pf:.42,th:.001,tl:.01,d:.001,er:.001,t:c}),(x,y)=>y>0?c:c2],[sp(.085,9,7),c2,[.47,.05,0],[],[1.25,1,1]],[sp(.05,7,5),'#8a6c55',[.56,.03,0]]];for(const s of[-1,1])L.push([tri(.18,-.07,s*.07,-.06,-.13,s*.32,.02,-.08,s*.08),'#3f2c20'],[tri(-.3,0,0,-.5,-.02,s*.1,-.4,0,0),'#3f2c20'],[sp(.016,5,4),'#0b0b0e',[.53,.085,s*.06]],[sp(.012,4,3),c,[.43,.09,s*.085]]);big.ashika=mg(L)}
+{const c='#b9bfc2',L=[[fish({H:.38,W:.36,a:c,m:'#cdd2d3',b:'#e6e8e6',pf:.44,th:.001,tl:.01,d:.001,er:.001,t:c}),(x,y)=>y>.0?c:'#dcdfde'],[sp(.13,10,7),c,[.42,.02,0]],[sp(.06,7,5),'#e6e8e6',[.53,-.01,0],[],[.9,.8,1.1]],[sp(.018,5,4),'#26262c',[.58,.015,0]]];for(const s of[-1,1])L.push([tri(.16,-.1,s*.13,.0,-.16,s*.3,.04,-.1,s*.14),'#a9b0b4'],[tri(-.33,0,0,-.5,0,s*.14,-.38,0,0),'#a9b0b4'],[sp(.024,6,5),'#0b0b0e',[.5,.055,s*.065]]);for(let i=0;i<46;i++){const a=i*2.39996,u=.3-(i/46)*.5,r=.187*Math.sqrt(Math.max(.1,1-((u-.05)/.42)**2)),t=a%6.28;if(Math.sin(t)>-.5)L.push([sp(.012,4,3),'#4a5258',[u,Math.sin(t)*r,Math.cos(t)*r*.96]])}big.aza=mg(L)}
+{/* ペンギン：たっている */const k='#23252c',w='#f6f6f2',L=[[sp(.17,10,9),(x,y,z)=>x>.055&&Math.abs(z)<.12?w:k,[0,.27,0],[],[.92,1.55,1]],[sp(.1,9,7),(x,y,z)=>x>.01&&x<.07&&y>.56||x>.02&&y<.55?w:k,[.02,.58,0]],[co(.026,.1,6),'#3c3c44',[.14,.57,0],[0,0,-PI/2]],[bx(.022,.022,.3),k,[.135,.4,0]]];for(const s of[-1,1])L.push([sp(.07,7,5),k,[-.01,.3,s*.17],[s*.25,0,.1],[.7,2.4,.25]],[sp(.045,6,4),'#33343c',[.06,.02,s*.07],[],[1.5,.4,1]],[sp(.014,5,4),'#0b0b0e',[.095,.605,s*.055]],[sp(.016,5,4),'#f2a0a8',[.088,.632,s*.05]]);big.pen=mg(L)}
+{/* カワウソ */const c='#7a5a40',b='#d9c2a0',L=[[sp(.13,10,8),(x,y)=>y<.12&&x>0?b:c,[0,.15,0],[],[2,1,.95]],[sp(.1,9,7),(x,y)=>y<.245?b:c,[.29,.26,0]],[sp(.045,7,5),b,[.37,.235,0]],[sp(.018,5,4),'#2a1c16',[.41,.25,0]],[cy(.05,.015,.36,6),c,[-.38,.12,0],[0,0,PI/2+.25]]];for(const s of[-1,1]){L.push([sp(.014,5,4),'#0b0b0e',[.365,.285,s*.042]],[sp(.025,5,4),c,[.25,.33,s*.08]]);for(const x of[-.15,.16])L.push([cy(.03,.03,.14,5),'#6a4c36',[x,.07,s*.08]])}big.kawauso=mg(L)}
+/* ---------- むれを うごかす ---------- */
+const uT={value:0},mat=(o={})=>{const m=new TH.MeshBasicMaterial({vertexColors:true,side:TH.DoubleSide,...o.m});m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+float ph=instanceMatrix[3][0]*2.1+instanceMatrix[3][2]*1.7;
+#else
+float ph=0.;
+#endif
+${o.w==='ray'?'transformed.y+=sin(uT*3.+ph-abs(position.z)*3.)*position.z*position.z*.5;':o.w==='jel'?'float k=.5+.5*sin(uT*2.2+ph);if(position.y>-.02){transformed.xz*=.82+.2*k;transformed.y*=1.12-.2*k;}else{transformed.x+=sin(uT*1.3+ph+position.y*3.)*.12*-position.y;}':o.w==='sway'?'transformed.x+=sin(uT*1.2+ph+position.y*3.)*.06*position.y;':o.w==='none'?'':'transformed.z+=sin(uT*7.+ph+position.x*5.)*.09*(.5-position.x)*(.5-position.x);'}`)};m.customProgramCacheKey=()=>'sea'+(o.w||'f');return m};
+return{S,big,mg,mat,uT,sp,cy,co,bx,tri,C,fish}})();
