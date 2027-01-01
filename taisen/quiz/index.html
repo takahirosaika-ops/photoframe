@@ -16,13 +16,18 @@
 @media(orientation:portrait){.an{grid-template:repeat(4,1fr)/1fr}#rm{gap:9px}.st{max-width:100%}}
 @media(max-height:420px){.a{padding-top:3px;padding-bottom:3px}.wh .av{width:20px;height:20px}.wh{gap:2px}.wh span{font-size:12px;gap:2px;padding-right:7px}.bt{min-height:42px}.bt .av{width:36px;height:36px}.tp{min-height:38px}#qz{gap:5px;padding:5px 9px 6px}}
 </style></head><body>
-<script src="../peerjs.min.js"></script><script src="../net4.js?v=1"></script><script src="../table.js?v=3"></script><script src="data.js?v=1"></script>
+<script src="../peerjs.min.js"></script><script src="../net4.js?v=1"></script><script src="../table.js?v=3"></script><script src="data.js?v=1"></script><script src="data2.js?v=1"></script>
 <script>
 const MK=['<circle r="17"/>','<path d="M0-19L19 15H-19Z"/>','<rect x="-16" y="-16" width="32" height="32" rx="3"/>','<path d="M0-21L6-7L21-6L9 4L13 19L0 11L-13 19L-9 4L-21-6L-6-7Z"/>'],BG=['#e4513a','#2f9a55','#8a55c9','#d9851a'],mk=i=>`<svg viewBox="-24 -24 48 48" aria-hidden="true"><g fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round">${MK[i]}</g></svg>`;
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* まえに でた もんだいは あとまわし */
-function pickQ(pool,n){const u=rd('minna-quiz-used',[]),id=q=>q[0].slice(0,24);let L=shuf(pool.slice());L=[...L.filter(q=>!u.includes(id(q))),...L.filter(q=>u.includes(id(q))).sort((a,b)=>u.indexOf(id(a))-u.indexOf(id(b)))].slice(0,n);const g=L.map(id);wr('minna-quiz-used',[...u.filter(x=>!g.includes(x)),...g].slice(-150));return shuf(L)}
-const par=(k)=>QZ[k].split('\n').map(l=>l.split('|'));const MY=()=>rd('minna-quiz-my',[]);
+function pickQ(pool,n){const u=rd('minna-quiz-used',[]),id=q=>q[0].slice(0,40);let L=shuf(pool.slice());L=[...L.filter(q=>!u.includes(id(q))),...L.filter(q=>u.includes(id(q))).sort((a,b)=>u.indexOf(id(a))-u.indexOf(id(b)))].slice(0,n);const g=L.map(id);wr('minna-quiz-used',[...u.filter(x=>!g.includes(x)),...g].slice(-600));return shuf(L)}
+/* ぎょうを よむ。6ばんめ（q.g）が ジャンル */
+const par=k=>{let g='';const A=QZ[k].split('\n').map((l,i)=>{const q=l.split('|');q.g=(QT[k]||'')[i];return q});for(const l of Q2[k].split('\n')){if(l[0]==='#'){g=l[1];continue}const q=l.split('|');q.g=g;A.push(q)}return A};
+/* ジャンルの もんだいが たりない ときは、となりの むずかしさから たす */
+const NEAR={e:['e','n','h'],n:['n','e','h'],h:['h','n','e']};
+function poolQ(l,g,n){const f=k=>par(k).filter(q=>g==='z'||q.g===g);if(l==='x')return pickQ(NEAR.n.flatMap(f),n);let L=[];for(const k of NEAR[l])if(L.length<n)L.push(...pickQ(f(k),n-L.length));return L}
+const MY=()=>rd('minna-quiz-my',[]);
 const mix=(q,f)=>{const o=f?[0,1,2,3]:shuf([0,1,2,3]);return{q:q[0],c:o.map(i=>q[1+i]),a:f?-1:o.indexOf(0),x:f?'':q[5]||''}};
 const eng={
  make(n,qs){return{n,qs,k:0,ph:'q',an:Array(n).fill(-1),sc:Array(n).fill(0),off:[],turn:-1,t:0}},
@@ -44,7 +49,7 @@ const eng={
   if($('qs'))$('qs').onclick=()=>c.act({k:'shut',q:V.k,free:1});if($('qn'))$('qn').onclick=()=>{sfx('tap');c.act({k:'next',q:V.k,free:1})}}};
 const nO=['n','もんだいの かず',[[5,'5'],[10,'10'],[15,'15'],[20,'20']],10],icq=(a,t)=>`<svg viewBox="0 0 96 60" aria-hidden="true">${a.map((i,k)=>`<g transform="translate(${k%2*48+1} ${(k>>1)*30+1})"><rect width="46" height="28" rx="7" fill="${BG[i]}" stroke="${INK}" stroke-width="3"/><g transform="translate(23 14) scale(.5)" fill="#fff">${t?t(k):MK[i]}</g></g>`).join('')}</svg>`;
 const heart='<path d="M0 17C-28-2-16-20 0-8C16-20 28-2 0 17Z"/>';
-const quiz={...eng,n:'4たく クイズ',how:'こたえを 1つ えらんでね。はやさは かんけい ないよ。ぜんいん えらんだら、だれが どれを えらんだか わかるよ。',ic:icq([0,1,2,3]),opts:[['l','むずかしさ',[['e','やさしい'],['n','ふつう'],['h','むずかしい'],['x','まぜこぜ']],'n'],nO],setup(n,o){const P=o.l==='x'?['e','n','h'].flatMap(par):par(o.l);return this.make(n,pickQ(P,o.n).map(q=>mix(q)))}};
+const quiz={...eng,n:'4たく クイズ',how:'こたえを 1つ えらんでね。はやさは かんけい ないよ。ぜんいん えらんだら、だれが どれを えらんだか わかるよ。',ic:icq([0,1,2,3]),opts:[['l','むずかしさ',[['e','やさしい'],['n','ふつう'],['h','むずかしい'],['x','まぜこぜ']],'n'],['g','ジャンル',[['z','ぜんぶ'],...Object.entries(QG)],'z'],nO],setup(n,o){return this.make(n,poolQ(o.l,o.g,o.n).map(q=>mix(q)))}};
 const suki={...eng,n:'みんなの すきは？',how:'せいかいは ないよ。みんなが どれを えらぶか よそうしよう！ いちばん おおい こたえを えらんだ ひとに 1てん。',ic:icq([0,1,2,3],()=>heart),opts:[nO],setup(n,o){return this.make(n,pickQ(par('p'),o.n).map(q=>mix(q,1)))}};
 const jibun={...eng,n:'つくった もんだい',get how(){const n=MY().length;return n?`じぶんで つくった もんだいを だすよ。いま ${n}もん あるよ。`:'まだ もんだいが ないよ。「はじめる」を おすと、つくる がめんが ひらくよ。'},ic:`<svg viewBox="0 0 96 60" aria-hidden="true"><rect x="16" y="4" width="50" height="52" rx="6" fill="#fff" stroke="${INK}" stroke-width="3.500"/><path d="M25 17H56M25 28H56M25 39H44" stroke="#8fa8d8" stroke-width="4" stroke-linecap="round"/><path d="M52 46L76 14L85 21L61 52L50 56Z" fill="#ffcf4a" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/></svg>`,opts:[nO],ready(){if(MY().length)return true;edit();return false},setup(n,o){return this.make(n,shuf(MY().slice()).slice(0,o.n).map(q=>mix(q)))}};
 Table({title:'みんなで クイズ',key:'minna-quiz-v1',max:12,nocpu:1,nick:1,port:1,games:{quiz,suki,jibun},clear(){const e=$('qz');e&&e.remove()},endWait:700});
